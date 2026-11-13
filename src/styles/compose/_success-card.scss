@@ -12,7 +12,7 @@
     max-width: 440px;
     align-self: center;
     box-sizing: border-box;
-    animation: fade-in 0.25s ease-out;
+    animation: success-entrance 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 
     .success-card-header {
       display: flex;
@@ -47,7 +47,7 @@
         width: 38px;
         height: 38px;
         border-radius: $radius-sm;
-        background: #0d0f1b;
+        background: var(--bg-field);
         border: 1.5px solid $border;
         color: $text-muted;
         display: flex;
@@ -56,11 +56,11 @@
         transition: background $transition-fast, border-color $transition-fast, color $transition-fast, transform 0.15s ease, box-shadow 0.15s ease;
 
         &:hover {
-          background: rgba(255, 255, 255, 0.06);
-          border-color: rgba(245, 200, 66, 0.45);
-          color: $accent;
+          background: rgba(var(--fg-rgb), 0.06);
+          border-color: rgba(var(--accent-rgb), 0.45);
+          color: $accent-text;
           transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+          box-shadow: 0 4px 12px rgba(var(--shadow-rgb), 0.3);
         }
 
         &:active {
@@ -108,8 +108,7 @@
     .link-field-box {
       display: flex;
       align-items: center;
-      gap: 8px;
-      background: #0d0f1b;
+      background: var(--bg-field);
       border: 1.5px solid $border;
       border-radius: $radius-md;
       padding: 0 16px;
@@ -119,7 +118,7 @@
 
       &:hover,
       &:focus-within {
-        border-color: rgba(245, 200, 66, 0.45);
+        border-color: rgba(var(--accent-rgb), 0.45);
       }
 
       .link-url-text {
@@ -156,7 +155,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 8px 24px rgba(var(--shadow-rgb), 0.35);
 
         svg {
           width: 100%;
@@ -190,5 +189,16 @@
         height: 180px;
       }
     }
+  }
+}
+
+@keyframes success-entrance {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

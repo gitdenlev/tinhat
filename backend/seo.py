@@ -13,8 +13,7 @@ OG_IMAGE_ALT = "Tinhat — A secret that deletes itself"
 
 DEFAULT_DESCRIPTION = (
     "Send passwords, API keys and private notes through a one-time link. "
-    "The secret is deleted after the first view or when the timer runs out. "
-    "No accounts, no logs."
+    "Encrypted in your browser and deleted after the first view or when the timer runs out."
 )
 
 ROUTES: Dict[str, Dict] = {
@@ -24,6 +23,15 @@ ROUTES: Dict[str, Dict] = {
         "canonical": "/",
         "index": True,
         "sitemap": {"changefreq": "monthly", "priority": "1.0"},
+    },
+    "/new": {
+        "title": "Create a one-time secret — Tinhat",
+        "description": (
+            "Write a message, pick a lifetime and get a one-time link. "
+            "It is encrypted in your browser and deleted after the first view."
+        ),
+        "canonical": None,
+        "index": False,
     },
     "/privacy": {
         "title": "Privacy Policy — Tinhat",
@@ -61,7 +69,7 @@ ROUTES: Dict[str, Dict] = {
 
 # Client-side aliases. Permanent redirects keep a single canonical URL per page.
 REDIRECTS = {
-    "/compose": "/",
+    "/compose": "/new",
     "/index.html": "/",
 }
 # Alias that is still served (noindex), kept for old links.
@@ -137,7 +145,7 @@ def _json_ld(site_url: str) -> str:
                 "featureList": [
                     "One-time links that burn on first view",
                     "Auto-delete timer from 5 minutes to 24 hours",
-                    "QR code for sharing to mobile",
+                    "Client-side AES-256-GCM encryption",
                     "No accounts or registration",
                 ],
             },

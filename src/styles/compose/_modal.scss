@@ -11,7 +11,7 @@
   width: 100vw;
   height: 100vh;
   height: 100dvh;
-  background: rgba(5, 7, 16, 0.78);
+  background: var(--overlay-modal);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   z-index: 1000;
@@ -27,10 +27,10 @@
   }
 
   .modal-card {
-    background: linear-gradient(180deg, #181d33 0%, #131627 100%);
-    border: 1.5px solid rgba(245, 200, 66, 0.32);
+    background: linear-gradient(180deg, var(--bg-modal-from) 0%, var(--bg-modal-to) 100%);
+    border: 1.5px solid rgba(var(--accent-rgb), 0.32);
     border-radius: $radius-card;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 24px rgba(245, 200, 66, 0.1);
+    box-shadow: 0 24px 60px rgba(var(--shadow-rgb), 0.75), 0 0 24px rgba(var(--accent-rgb), 0.1);
     max-width: 480px;
     width: 100%;
     padding: 24px 26px;
@@ -54,7 +54,7 @@
   }
 
   .modal-icon {
-    color: $accent;
+    color: $accent-text;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -76,7 +76,7 @@
 
   .modal-desc {
     font-size: 14px;
-    color: #a8b1cf;
+    color: var(--text-soft-2);
     margin: 0;
     line-height: 1.55;
     text-align: left;
@@ -86,7 +86,7 @@
     }
 
     .quota-wait-highlight {
-      color: #f7e6a6;
+      color: var(--text-hl-a);
       font-weight: 700;
     }
   }

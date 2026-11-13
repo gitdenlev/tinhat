@@ -10,7 +10,7 @@
 
 <div class="reveal-warning-box">
   <div class="warning-icon" aria-hidden="true">
-    <AlertTriangle size={22} strokeWidth={2} color="#f5c842" />
+    <AlertTriangle size={22} strokeWidth={2} />
   </div>
   <div class="warning-text">
     <div class="warning-header-row">

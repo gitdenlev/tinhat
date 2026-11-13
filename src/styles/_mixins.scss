@@ -66,7 +66,7 @@
 @mixin button-primary {
   @include button-reset;
   background: $accent;
-  color: #0d0f1a;
+  color: var(--accent-ink);
   border-radius: $radius-lg;
   font-weight: 700;
   letter-spacing: 0.2px;
@@ -84,7 +84,7 @@
 }
 
 // ── Accessibility & Utilities ─────────────────────────────────────
-@mixin focus-ring($color: $accent, $offset: 2px) {
+@mixin focus-ring($color: $accent-text, $offset: 2px) {
   outline: 2px solid $color;
   outline-offset: $offset;
 }

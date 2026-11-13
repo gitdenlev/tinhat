@@ -1,0 +1,83 @@
+// ── Theme tokens (Dark only) ──────────────────────────────────────
+// `*-rgb` tokens hold bare "r, g, b" triplets so they can be combined with an
+// alpha channel: rgba(var(--accent-rgb), 0.12).
+//
+// Palette: warm near-black surfaces, warm off-white text and a single accent
+// that is reserved for actions (buttons, the #key highlight), never for words.
+
+:root {
+  color-scheme: dark;
+
+  // Surfaces
+  --bg-dark: #12110f;
+  --bg-dark-alt: #161412;
+  --bg-panel: #181614;
+  --bg-card: #1b1916;
+  --bg-inner: #221f1b;
+  --bg-code: #0e0d0b;
+  --bg-field: #0f0e0c;
+  --bg-feature-icon: #26221d;
+  --bg-popover: #1d1a17;
+  --bg-header: rgba(18, 17, 15, 0.9);
+  --bg-chip: rgba(22, 20, 18, 0.9);
+  --bg-chip-hover: rgba(30, 27, 24, 0.95);
+  --bg-input-overlay: rgba(34, 31, 27, 0.8);
+  --bg-secret-from: #1c1916;
+  --bg-secret-to: #141210;
+  --bg-modal-from: #1f1c18;
+  --bg-modal-to: #171512;
+  --overlay-modal: rgba(8, 7, 6, 0.8);
+  --overlay-menu: rgba(8, 7, 6, 0.5);
+
+  // Borders
+  --border: #2e2a25;
+  --border-alt: #34302a;
+  --border-strong: #46403a;
+  --border-header: #24211d;
+
+  // Accent (yellow) — actions only
+  --accent: #f5c842;
+  --accent-hover: #e6b830;
+  --accent-text: #f5c842;
+  --accent-ink: #15130f;
+  --accent-rgb: 245, 200, 66;
+
+  // Text
+  --text-primary: #f3efe7;
+  --text-light: #ece6da;
+  --text-muted: #a29b8f;
+  --text-muted-alt: #bdb5a8;
+  --text-dim: #7c766c;
+  --text-soft: #aaa397;
+  --text-soft-2: #b0a99d;
+  --text-hero-sub: #b8b0a3;
+  --text-nav: #9a9387;
+  --text-menu: #d6cfc3;
+  --text-secret: #f3efe7;
+  --text-hl-a: #f7e6a6;
+  --text-hl-b: #fdf0c7;
+  --text-hl-c: #fcebbb;
+
+  // Status
+  --danger: #e2645a;
+  --danger-rgb: 226, 100, 90;
+  --success: #8fd9a8;
+
+  // Neutral overlays and shadows
+  --fg-rgb: 243, 239, 231;
+  --shadow-rgb: 0, 0, 0;
+
+  // Syntax Highlighting
+  --syntax-comment: #7c766c;
+  --syntax-punctuation: #968f83;
+  --syntax-property: #8fbfe8;
+  --syntax-string: #a3d68f;
+  --syntax-number: #f0a868;
+  --syntax-boolean: #ec8a78;
+  --syntax-keyword: #ec8a78;
+  --syntax-function: #d3aef0;
+  --syntax-operator: #f5c842;
+  --syntax-variable: #f0a060;
+  --code-gutter: #5a544b;
+  --code-gutter-border: rgba(243, 239, 231, 0.08);
+}

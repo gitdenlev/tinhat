@@ -3,46 +3,79 @@
 
 .docs-page {
   font-family: $font-body;
-  background: $bg-dark-alt;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(var(--accent-rgb), 0.08) 0%, transparent 60%),
+    radial-gradient(circle at 90% 90%, rgba(var(--accent-rgb), 0.04) 0%, transparent 50%),
+    $bg-dark-alt;
   color: $text-light;
-  font-size: 15px;
-  line-height: 1.65;
+  font-size: 15.5px;
+  line-height: 1.75;
   min-height: calc(100vh - 73px);
   width: 100%;
 
   .docs-container {
-    max-width: 720px;
-    margin: 40px auto;
-    padding: 0 24px;
+    max-width: 1060px;
+    margin: 48px auto 84px;
+    padding: 0 32px;
     color: $text-light;
   }
 
+  .docs-header {
+    margin-bottom: 28px;
+  }
+
   .docs-title {
-    font-size: 32px;
+    font-size: 40px;
     font-weight: 800;
-    margin-bottom: 16px;
+    letter-spacing: -0.03em;
+    color: $text-primary;
+    margin-bottom: 8px;
+    line-height: 1.15;
   }
 
   .docs-meta {
     color: $text-muted;
-    margin-bottom: 24px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
   }
 
   .docs-card {
     background: $bg-card;
     border: 1px solid $border;
-    border-radius: 16px;
-    padding: 28px;
-    line-height: 1.7;
+    border-radius: 22px;
+    padding: 48px 56px;
+    line-height: 1.75;
+    box-shadow:
+      0 20px 48px rgba(var(--shadow-rgb), 0.16),
+      0 2px 8px rgba(var(--shadow-rgb), 0.04);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+
+    .docs-section {
+      padding-bottom: 28px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid rgba(var(--fg-rgb), 0.07);
+
+      &:last-of-type {
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-bottom: 0;
+      }
+    }
 
     h3 {
-      color: $accent;
-      margin-bottom: 8px;
+      color: $text-primary;
+      font-size: 18.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.015em;
     }
 
     p {
       color: $text-muted-alt;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+      font-size: 15.5px;
+      line-height: 1.75;
 
       &:last-child {
         margin-bottom: 0;
@@ -56,7 +89,7 @@
   }
 
   a {
-    color: $accent;
+    color: $accent-text;
     text-decoration: none;
 
     &:hover {
@@ -64,7 +97,7 @@
     }
 
     &:focus-visible {
-      @include focus-ring($accent, 3px);
+      @include focus-ring($accent-text, 3px);
       border-radius: 4px;
     }
   }
@@ -74,26 +107,27 @@
     font-size: 0.88em;
     background: $bg-code;
     border: 1px solid $border-alt;
-    border-radius: 5px;
-    padding: 1px 6px;
-    color: $accent;
+    border-radius: 6px;
+    padding: 2px 7px;
+    color: $accent-text;
+    font-weight: 500;
   }
 
   @include tablet {
     min-height: calc(100dvh - 61px);
 
     .docs-container {
-      margin: 28px auto;
-      padding: 0 20px;
+      margin: 32px auto 56px;
+      padding: 0 24px;
     }
 
     .docs-title {
-      font-size: 26px;
-      margin-bottom: 12px;
+      font-size: 32px;
     }
 
     .docs-card {
-      padding: 22px 20px;
+      padding: 32px 30px;
+      border-radius: 18px;
     }
   }
 
@@ -101,17 +135,25 @@
     font-size: 14.5px;
 
     .docs-container {
-      margin: 20px auto;
+      margin: 20px auto 40px;
       padding: 0 16px;
     }
 
     .docs-title {
-      font-size: 23px;
+      font-size: 26px;
     }
 
     .docs-card {
-      padding: 18px 16px;
-      border-radius: 14px;
+      padding: 22px 18px;
+      border-radius: 16px;
+
+      h3 {
+        font-size: 16.5px;
+      }
+
+      p {
+        font-size: 14.5px;
+      }
     }
   }
 }

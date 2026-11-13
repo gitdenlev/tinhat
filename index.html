@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0d0f1a" />
+    <meta name="theme-color" content="#12110f" />
     <meta name="color-scheme" content="dark" />
     <meta name="application-name" content="Tinhat" />
     <meta name="apple-mobile-web-app-title" content="Tinhat" />
 
     <!--seo:start-->
     <title>Tinhat — Share secrets that delete themselves</title>
-    <meta name="description" content="Send passwords, API keys and private notes through a one-time link. The secret is deleted after the first view or when the timer runs out. No accounts, no logs." />
+    <meta name="description" content="Send passwords, API keys and private notes through a one-time link. Encrypted in your browser and deleted after the first view or when the timer runs out." />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <!--seo:end-->
 
@@ -22,19 +22,19 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin="anonymous" />
   </head>
   <body>
     <div id="app"></div>
     <noscript>
-      <main style="max-width:640px;margin:64px auto;padding:0 24px;font-family:system-ui,sans-serif;color:#e8ebf7;line-height:1.6">
+      <main class="noscript-fallback">
         <h1>Tinhat — Share secrets that delete themselves</h1>
         <p>
           Tinhat creates one-time links for passwords, API keys and private notes. Each secret is
-          deleted right after it is opened, or when its timer (5 minutes to 24 hours) expires. No accounts, no logs.
+          deleted right after it is opened, or when its timer (5 minutes to 24 hours) expires.
         </p>
         <p>JavaScript is required to create and open secrets.</p>
-        <p><a href="/privacy" style="color:#f5c842">Privacy</a> · <a href="/terms" style="color:#f5c842">Terms</a></p>
+        <p><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
       </main>
     </noscript>
     <script type="module" src="/src/main.js"></script>

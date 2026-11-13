@@ -55,6 +55,12 @@ jobs:
           from fastapi import HTTPException, Response
           from starlette.requests import Request
           from pydantic import ValidationError
+          from backend.crypto import (
+              build_secret_url,
+              decrypt_secret_client,
+              encrypt_secret_client,
+              parse_secret_reference,
+          )
           from backend.ratelimit import _normalize_ip
           from backend.routes import api
           from backend.schemas import CreateSecretRequest
@@ -62,6 +68,14 @@ jobs:
           async def test():
               h = await api.health_check()
               assert h['app'] == 'Tinhat'
+
+              # Client E2EE roundtrip & URL parser
+              payload, key = encrypt_secret_client('super-secret-value-123')
+              assert payload.startswith('e2ee:v1:')
+              assert decrypt_secret_client(payload, key) == 'super-secret-value-123'
+              url = build_secret_url('https://tinhat.onrender.com', 'abc123_def456_ghi789_jk', key)
+              parsed_id, parsed_key = parse_secret_reference(url)
+              assert parsed_id == 'abc123_def456_ghi789_jk' and parsed_key == key
 
               # IPv6 quota keys must be grouped by /64, and IPv4-mapped
               # addresses must collapse to plain IPv4.

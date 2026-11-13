@@ -11,7 +11,7 @@
 
 <div class="accept-state decrypted-state">
   <div class="card-heading">
-    <h2 class="accept-title">Your <span class="accent">secret</span></h2>
+    <h2 class="accept-title">Your secret</h2>
     <div class="shown-once-warning" role="alert">
       <AlertTriangle size={15} strokeWidth={2.2} class="warning-icon" />
       <span class="warning-text">

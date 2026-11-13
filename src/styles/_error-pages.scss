@@ -3,10 +3,10 @@
 
 // ── Generic 404 Page (NotFound) ──────────────────────────────────
 .nf-page {
-  min-height: calc(100vh - 73px);
-  min-height: calc(100dvh - 73px);
-  height: calc(100vh - 73px);
-  height: calc(100dvh - 73px);
+  min-height: calc(100vh - 69px);
+  min-height: calc(100dvh - 69px);
+  height: calc(100vh - 69px);
+  height: calc(100dvh - 69px);
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -48,7 +48,7 @@
 
     .headline {
       font-size: clamp(24px, 4vw, 32px);
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -0.5px;
       color: $text-primary;
       margin: 12px 0 10px;
@@ -65,148 +65,79 @@
 }
 
 // ── Burned / Expired Link Page (LinkNotFound) ─────────────────────
-// Uses the standard 2-column layout (.page > .left-panel + .right-panel)
-.link-not-found-page {
-  .right-panel {
-    align-items: center;
+.lnf-page {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px 0 96px;
+  box-sizing: border-box;
+
+  @include mobile {
+    padding: 48px 0 64px;
   }
 
-  .lnf-container {
-    width: 100%;
-    max-width: 620px;
-    box-sizing: border-box;
-    @include flex-col(24px);
+  .lnf-card {
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
     animation: fade-in 0.2s ease-out;
+  }
 
-    // Heading
-    .card-heading {
-      .lnf-title {
-        font-size: 32px;
-        font-weight: 800;
-        color: $text-primary;
-        letter-spacing: -0.6px;
-        line-height: 1.15;
-        margin: 0;
+  .lnf-title {
+    font-family: $font-heading;
+    font-size: clamp(28px, 4.2vw, 38px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: $text-primary;
+    margin: 0;
+  }
 
-        .accent {
-          color: $accent;
-        }
-      }
-    }
+  .lnf-lead {
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--text-hero-sub);
+    margin: 0;
+    text-wrap: pretty;
+  }
 
-    // Explanatory Notice Box
-    .lnf-notice-box {
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
-      background: rgba(245, 200, 66, 0.08);
-      border: 1.5px solid rgba(245, 200, 66, 0.28);
-      border-radius: $radius-md;
-      padding: 18px 20px;
+  .lnf-note {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: $text-muted;
+    margin: 0;
+  }
 
-      .notice-icon {
-        color: $accent;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        margin-top: 2px;
-      }
+  .lnf-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
 
-      .notice-text {
-        @include flex-col(8px);
-        flex: 1;
-        min-width: 0;
-
-        .notice-title {
-          font-size: 15px;
-          font-weight: 700;
-          color: $text-primary;
-          letter-spacing: -0.2px;
-        }
-
-        .notice-list {
-          list-style: none;
-          margin: 0;
-          padding: 0;
-          @include flex-col(7px);
-
-          li {
-            font-size: 13.5px;
-            color: #a8b1cf;
-            line-height: 1.5;
-
-            strong {
-              color: #f7e6a6;
-              font-weight: 600;
-            }
-          }
-        }
-      }
-    }
-
-    // Actions
-    .action-row {
-      display: flex;
-      width: 100%;
-
-      .btn-create-new {
-        @include button-primary;
-        @include flex-center;
-        gap: 9px;
-        width: 100%;
-        height: 52px;
-        padding: 0 24px;
-        font-size: 15.5px;
-        font-weight: 700;
-        border-radius: $radius-md;
-        box-sizing: border-box;
-        text-decoration: none;
-
-        .btn-action-icon {
-          flex-shrink: 0;
-        }
-      }
-    }
-
-    // Footer
-    .lnf-footer {
-      @include flex-col(10px);
+    .btn-create-new {
+      @include button-reset;
+      display: inline-flex;
       align-items: center;
-      width: 100%;
+      justify-content: center;
+      height: 46px;
+      padding: 0 22px;
+      border-radius: $radius-md;
+      background: $accent;
+      color: var(--accent-ink);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background $transition-fast;
 
-      .privacy-note {
-        text-align: center;
-        font-size: 13px;
-        color: $text-dim;
-        margin: 0;
-        line-height: 1.5;
+      &:hover {
+        background: $accent-hover;
       }
-    }
-  }
-}
 
-@include tablet {
-  .link-not-found-page .lnf-container {
-    max-width: 560px;
-    width: 100%;
-    gap: 18px;
-
-    .card-heading .lnf-title {
-      font-size: 26px;
-    }
-  }
-}
-
-@include mobile {
-  .link-not-found-page .lnf-container {
-    .card-heading .lnf-title {
-      font-size: 23px;
-    }
-
-    .lnf-notice-box {
-      padding: 14px 16px;
-      gap: 12px;
+      &:focus-visible {
+        @include focus-ring($text-primary, 3px);
+      }
     }
   }
 }

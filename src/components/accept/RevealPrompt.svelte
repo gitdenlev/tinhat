@@ -8,7 +8,7 @@
 
 <div class="accept-state">
   <div class="card-heading">
-    <h2 class="accept-title">Reveal this <span class="accent">secret?</span></h2>
+    <h2 class="accept-title">Reveal this secret?</h2>
     <p class="accept-sub">This secret can only be opened once. Click below to reveal and burn it.</p>
   </div>
 

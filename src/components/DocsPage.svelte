@@ -4,8 +4,12 @@
 
 <div class="docs-page">
   <div class="docs-container">
-    <h1 class="docs-title">{title}</h1>
-    <p class="docs-meta">{meta}</p>
+    <header class="docs-header">
+      <h1 class="docs-title">{title}</h1>
+      {#if meta}
+        <p class="docs-meta">{meta}</p>
+      {/if}
+    </header>
 
     <div class="docs-card">
       {@render children()}

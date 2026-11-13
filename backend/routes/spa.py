@@ -1,4 +1,7 @@
+import base64
+import hashlib
 import os
+import re
 from typing import Any, Dict
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request
@@ -40,6 +43,59 @@ def mount_static(app: FastAPI) -> None:
         app.mount("/assets", ImmutableStaticFiles(directory=assets_dir), name="assets")
 
 
+_SCRIPT_TAG_RE = re.compile(r'(<script\b[^>]*?\bsrc="(/[^"]+)"[^>]*)(></script>)')
+_STYLE_TAG_RE = re.compile(r'(<link\b[^>]*?\brel="stylesheet"[^>]*?\bhref="(/[^"]+)"[^>]*?)(/?>)')
+
+
+def _compute_sri_hash(asset_path: str) -> str | None:
+    """Compute a sha384-<base64> Subresource Integrity digest for a local asset."""
+    rel = asset_path.lstrip("/")
+    if not rel:
+        return None
+    for base_dir in (DIST_DIR, PUBLIC_DIR):
+        candidate = os.path.abspath(os.path.join(base_dir, rel))
+        if candidate.startswith(base_dir + os.sep) and os.path.isfile(candidate):
+            try:
+                with open(candidate, "rb") as fh:
+                    digest = base64.b64encode(hashlib.sha384(fh.read()).digest()).decode("ascii")
+                return f"sha384-{digest}"
+            except OSError:
+                return None
+    return None
+
+
+def _inject_sri(html_text: str) -> str:
+    """Attach Subresource Integrity (SRI) attributes to local script and stylesheet tags."""
+
+    def _add_script_sri(match: re.Match) -> str:
+        prefix, src, suffix = match.group(1), match.group(2), match.group(3)
+        if "integrity=" in prefix:
+            return match.group(0)
+        sri = _compute_sri_hash(src)
+        if not sri:
+            return match.group(0)
+        extra = f' integrity="{sri}"'
+        if "crossorigin" not in prefix:
+            extra += ' crossorigin="anonymous"'
+        return f"{prefix}{extra}{suffix}"
+
+    def _add_style_sri(match: re.Match) -> str:
+        prefix, href, suffix = match.group(1), match.group(2), match.group(3)
+        if "integrity=" in prefix:
+            return match.group(0)
+        sri = _compute_sri_hash(href)
+        if not sri:
+            return match.group(0)
+        extra = f' integrity="{sri}"'
+        if "crossorigin" not in prefix:
+            extra += ' crossorigin="anonymous"'
+        return f"{prefix}{extra}{suffix}"
+
+    html_text = _SCRIPT_TAG_RE.sub(_add_script_sri, html_text)
+    html_text = _STYLE_TAG_RE.sub(_add_style_sri, html_text)
+    return html_text
+
+
 def _load_index_html() -> str | None:
     """Read dist/index.html, re-reading only when the build output changes."""
     try:
@@ -48,7 +104,8 @@ def _load_index_html() -> str | None:
         return None
     if _index_cache["mtime"] != mtime:
         with open(INDEX_HTML_PATH, "r", encoding="utf-8") as fh:
-            _index_cache["html"] = fh.read()
+            raw_html = fh.read()
+        _index_cache["html"] = _inject_sri(raw_html)
         _index_cache["mtime"] = mtime
     return _index_cache["html"]
 
@@ -97,7 +154,7 @@ async def serve_spa(full_path: str, request: Request):
     path = "/" + full_path
     query = f"?{request.url.query}" if request.url.query else ""
 
-    # One canonical URL per page: /compose -> /, /privacy/ -> /privacy
+    # One canonical URL per page: /compose -> /new, /privacy/ -> /privacy
     if path in seo.REDIRECTS:
         return RedirectResponse(seo.REDIRECTS[path] + query, status_code=301)
     if len(path) > 1 and path.endswith("/"):

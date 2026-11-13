@@ -6,7 +6,7 @@ export const SITE_NAME = 'Tinhat';
 const OG_IMAGE_PATH = '/og-image.png';
 
 const DEFAULT_DESCRIPTION =
-  'Send passwords, API keys and private notes through a one-time link. The secret is deleted after the first view or when the timer runs out. No accounts, no logs.';
+  'Send passwords, API keys and private notes through a one-time link. Encrypted in your browser and deleted after the first view or when the timer runs out.';
 
 const ROUTES = {
   '/': {
@@ -14,6 +14,13 @@ const ROUTES = {
     description: DEFAULT_DESCRIPTION,
     canonical: '/',
     index: true
+  },
+  '/new': {
+    title: 'Create a one-time secret — Tinhat',
+    description:
+      'Write a message, pick a lifetime and get a one-time link. It is encrypted in your browser and deleted after the first view.',
+    canonical: null,
+    index: false
   },
   '/privacy': {
     title: 'Privacy Policy — Tinhat',
@@ -45,7 +52,7 @@ const ROUTES = {
 
 const ALIASES = {
   '': '/',
-  '/compose': '/',
+  '/compose': '/new',
   '/expired': '/link-not-found'
 };
 

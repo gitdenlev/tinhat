@@ -37,14 +37,14 @@
       resize: none; // custom handle (.resize-handle) replaces the native one
       outline: none;
       scrollbar-width: thin;
-      scrollbar-color: rgba(245, 200, 66, 0.28) transparent;
+      scrollbar-color: rgba(var(--accent-rgb), 0.28) transparent;
       transition: border-color $transition-fast, box-shadow $transition-fast,
         height 0.15s ease-out;
-      caret-color: $accent;
+      caret-color: $accent-text;
 
       &:focus {
         border-color: $border-focus;
-        box-shadow: 0 0 0 2px rgba(245, 200, 66, 0.12);
+        box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.12);
       }
 
       &::placeholder {
@@ -68,14 +68,14 @@
 
         // Thin pill thumb with transparent gutter
         &::-webkit-scrollbar-thumb {
-          background-color: rgba(245, 200, 66, 0.28);
+          background-color: rgba(var(--accent-rgb), 0.28);
           background-clip: padding-box;
           border: 4px solid transparent;
-          border-radius: $radius-pill;
+          border-radius: $radius-sm;
           transition: background-color $transition-fast;
 
           &:hover {
-            background-color: rgba(245, 200, 66, 0.55);
+            background-color: rgba(var(--accent-rgb), 0.55);
           }
 
           &:active {
@@ -116,7 +116,7 @@
 
       &:hover,
       &.dragging {
-        color: $accent;
+        color: $accent-text;
         background: $accent-dim;
       }
     }
@@ -128,7 +128,7 @@
       font-size: 11px;
       color: $text-dim;
       pointer-events: none;
-      background: rgba(26, 30, 48, 0.8);
+      background: var(--bg-input-overlay);
       padding: 1px 6px;
       border-radius: 4px;
       backdrop-filter: blur(4px);

@@ -1,0 +1,355 @@
+// ══════════════════════════════════════════════════════════════════
+// landing.scss — Minimalist landing page without section divider lines
+// One reading column, left-aligned, responsive for mobile & desktop.
+// ══════════════════════════════════════════════════════════════════
+@use "variables" as *;
+@use "mixins" as *;
+
+$bp-compact: 640px;
+
+.landing {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(var(--accent-rgb), 0.08) 0%, transparent 60%),
+    radial-gradient(circle at 90% 90%, rgba(var(--accent-rgb), 0.04) 0%, transparent 50%),
+    $bg-dark;
+}
+
+.lp-col {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
+
+  @media (max-width: $bp-compact) {
+    padding: 0 16px;
+  }
+}
+
+// ── Hero ──────────────────────────────────────────────────────────
+.lp-hero {
+  padding: 56px 0 64px;
+
+  @media (min-width: #{$bp-tablet + 1px}) and (max-height: 820px) {
+    padding-top: 36px;
+  }
+
+  @include tablet {
+    padding: 36px 0 48px;
+  }
+
+  @media (max-width: $bp-compact) {
+    padding: 20px 0 36px;
+  }
+}
+
+.lp-title {
+  font-family: $font-heading;
+  font-size: clamp(28px, 5.2vw, 52px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: $text-primary;
+  margin: 0 0 12px;
+  text-wrap: balance;
+
+  @media (max-width: $bp-compact) {
+    font-size: clamp(25px, 6.8vw, 31px);
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+}
+
+.lp-lead {
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--text-hero-sub);
+  max-width: 580px;
+  margin: 0 0 28px;
+  text-wrap: pretty;
+
+  @media (max-width: $bp-compact) {
+    font-size: 15px;
+    line-height: 1.45;
+    margin-bottom: 18px;
+  }
+}
+
+// ── Sections (clean vertical spacing, no horizontal lines) ────────
+.lp-section {
+  padding: 32px 0 48px;
+
+  @media (max-width: $bp-compact) {
+    padding: 20px 0 32px;
+  }
+}
+
+.lp-h2 {
+  font-family: $font-heading;
+  font-size: clamp(21px, 3vw, 28px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: $text-primary;
+  margin: 0 0 8px;
+
+  @media (max-width: $bp-compact) {
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+}
+
+.lp-text {
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--text-muted-alt);
+  margin: 0 0 16px;
+  max-width: 620px;
+  text-wrap: pretty;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: $bp-compact) {
+    font-size: 14.5px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+}
+
+// ── Link anatomy ──────────────────────────────────────────────────
+.lp-anatomy {
+  margin: 16px 0 0;
+  padding: 22px 24px;
+  background: $bg-card;
+  border-radius: $radius-card;
+
+  @media (max-width: $bp-compact) {
+    margin-top: 12px;
+    padding: 16px;
+  }
+}
+
+.lp-url {
+  font-family: $font-mono;
+  font-size: clamp(13.5px, 2vw, 17px);
+  line-height: 1.6;
+  color: $text-muted;
+  margin: 0 0 20px;
+  padding: 14px 18px;
+  background: var(--bg-field);
+  border-radius: $radius-md;
+
+  .lp-url-tokens {
+    white-space: nowrap;
+  }
+
+  .lp-url-id {
+    color: $text-primary;
+    border-bottom: 2px dashed rgba(var(--fg-rgb), 0.45);
+    padding-bottom: 1px;
+  }
+
+  .lp-url-key {
+    color: $accent-text;
+    border-bottom: 2px solid $accent;
+    padding-bottom: 1px;
+  }
+
+  @media (max-width: $bp-compact) {
+    margin-bottom: 16px;
+    padding: 12px;
+    font-size: clamp(10.5px, 2.95vw, 13px);
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow-x: auto;
+  }
+}
+
+.lp-anatomy-notes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+
+  @media (max-width: $bp-compact) {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+.lp-anatomy-note {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+
+  strong {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: $text-primary;
+    margin-bottom: 3px;
+  }
+
+  p {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: $text-muted;
+    margin: 0;
+  }
+
+  .lp-swatch {
+    flex-shrink: 0;
+    width: 16px;
+    margin-top: 9px;
+  }
+
+  &.is-id .lp-swatch {
+    border-bottom: 2px dashed rgba(var(--fg-rgb), 0.45);
+  }
+
+  &.is-key .lp-swatch {
+    border-bottom: 2px solid $accent;
+  }
+}
+
+// ── Server storage cards (no horizontal table lines) ──────────────
+.lp-store-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 16px 0;
+
+  @media (max-width: $bp-compact) {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 12px 0;
+  }
+}
+
+.lp-store-card {
+  background: $bg-card;
+  border-radius: $radius-card;
+  padding: 20px 22px;
+
+  @media (max-width: $bp-compact) {
+    padding: 16px 18px;
+  }
+}
+
+.lp-store-heading {
+  font-size: 13px;
+  font-weight: 600;
+  color: $text-muted;
+  margin: 0 0 14px;
+}
+
+.lp-store-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  li {
+    line-height: 1.4;
+  }
+
+  strong {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  span {
+    display: block;
+    font-size: 13.5px;
+    color: $text-muted;
+    margin-top: 2px;
+  }
+}
+
+.lp-server-foot {
+  font-size: 14px;
+  color: $text-muted;
+
+  .lp-link {
+    display: inline-block;
+    margin-left: 4px;
+  }
+
+  @media (max-width: $bp-compact) {
+    font-size: 13.5px;
+
+    .lp-link {
+      display: block;
+      margin-left: 0;
+      margin-top: 6px;
+    }
+  }
+}
+
+.lp-link {
+  color: $text-primary;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--fg-rgb), 0.35);
+  text-underline-offset: 4px;
+  transition: text-decoration-color $transition-fast;
+
+  &::after {
+    content: ' →';
+  }
+
+  &:hover {
+    text-decoration-color: $text-primary;
+  }
+
+  &:focus-visible {
+    @include focus-ring($text-primary, 3px);
+  }
+}
+
+// ── Footer ────────────────────────────────────────────────────────
+.lp-footer {
+  margin-top: auto;
+  padding: 28px 0 calc(28px + env(safe-area-inset-bottom, 0px));
+
+  @media (max-width: $bp-compact) {
+    padding: 20px 0 calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.lp-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  color: $text-dim;
+
+  nav {
+    display: flex;
+    gap: 18px;
+  }
+
+  a {
+    color: $text-muted;
+    transition: color $transition-fast;
+
+    &:hover {
+      color: $text-primary;
+    }
+
+    &:focus-visible {
+      @include focus-ring($text-primary, 3px);
+    }
+  }
+}

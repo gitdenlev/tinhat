@@ -1,6 +1,7 @@
 <script>
   import './styles/global.scss';
   import { router } from './lib/router.svelte.js';
+  import Landing from './routes/Landing.svelte';
   import Compose from './routes/Compose.svelte';
   import Accept from './routes/Accept.svelte';
   import Privacy from './routes/Privacy.svelte';
@@ -23,7 +24,9 @@
 <Header />
 
 <main class="app-container">
-  {#if path === '/' || path === '' || path === '/compose'}
+  {#if path === '/' || path === ''}
+    <Landing />
+  {:else if path === '/new' || path === '/compose'}
     <Compose />
   {:else if path === '/accept'}
     <Accept />

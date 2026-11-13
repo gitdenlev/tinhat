@@ -27,7 +27,7 @@
         margin: 0;
 
         .accent {
-          color: $accent;
+          color: $accent-text;
         }
       }
 
@@ -48,11 +48,11 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: rgba(13, 16, 29, 0.88);
-        border: 1px solid rgba(245, 200, 66, 0.38);
-        border-radius: $radius-pill;
+        background: var(--bg-chip);
+        border: 1px solid rgba(var(--accent-rgb), 0.38);
+        border-radius: $radius-sm;
         padding: 4px 10px 4px 9px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 2px 8px rgba(var(--shadow-rgb), 0.35);
         backdrop-filter: blur(4px);
         user-select: none;
         cursor: pointer;
@@ -60,9 +60,9 @@
 
         &:hover,
         &.is-open {
-          border-color: rgba(245, 200, 66, 0.65);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), 0 0 10px rgba(245, 200, 66, 0.15);
-          background: rgba(18, 22, 38, 0.95);
+          border-color: rgba(var(--accent-rgb), 0.65);
+          box-shadow: 0 4px 12px rgba(var(--shadow-rgb), 0.4), 0 0 10px rgba(var(--accent-rgb), 0.15);
+          background: var(--bg-chip-hover);
         }
 
         &:active {
@@ -70,12 +70,12 @@
         }
 
         &:focus-visible {
-          outline: 2px solid $accent;
+          outline: 2px solid $accent-text;
           outline-offset: 2px;
         }
 
         .pill-clock-icon {
-          color: $accent;
+          color: $accent-text;
           flex-shrink: 0;
           opacity: 0.95;
         }
@@ -84,7 +84,7 @@
           font-family: $font-sans;
           font-size: 12px;
           font-weight: 600;
-          color: #fdf0c7;
+          color: var(--text-hl-b);
           letter-spacing: -0.1px;
           white-space: nowrap;
         }
@@ -96,7 +96,7 @@
 
           &.rotate {
             transform: rotate(180deg);
-            color: $accent;
+            color: $accent-text;
           }
         }
       }
@@ -107,20 +107,20 @@
         right: 0;
         z-index: 50;
         min-width: 155px;
-        background: #141728;
-        border: 1.5px solid #363e66;
+        background: var(--bg-popover);
+        border: 1.5px solid var(--border-strong);
         border-radius: $radius-md;
         padding: 6px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 16px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 10px 30px rgba(var(--shadow-rgb), 0.55), 0 0 16px rgba(var(--shadow-rgb), 0.3);
         animation: fade-in 0.15s ease-out;
 
         .menu-header {
           font-size: 10.5px;
           font-weight: 700;
           letter-spacing: 0.8px;
-          color: #767fa2;
+          color: var(--text-dim);
           padding: 4px 8px 6px;
-          border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+          border-bottom: 1px solid rgba(var(--fg-rgb), 0.06);
           margin-bottom: 4px;
         }
 
@@ -134,22 +134,22 @@
           border-radius: $radius-sm;
           font-size: 12.5px;
           font-weight: 500;
-          color: #c4cce8;
+          color: var(--text-menu);
           cursor: pointer;
           transition: background $transition-fast, color $transition-fast;
 
           &:hover {
-            background: rgba(245, 200, 66, 0.12);
-            color: #ffffff;
+            background: rgba(var(--accent-rgb), 0.12);
+            color: var(--text-primary);
           }
 
           &.selected {
-            color: $accent;
+            color: $accent-text;
             font-weight: 700;
-            background: rgba(245, 200, 66, 0.15);
+            background: rgba(var(--accent-rgb), 0.15);
 
             .item-check {
-              color: $accent;
+              color: $accent-text;
               flex-shrink: 0;
             }
           }

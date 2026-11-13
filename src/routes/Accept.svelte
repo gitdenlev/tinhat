@@ -1,12 +1,10 @@
 <script>
-  import LeftPanel from '../components/LeftPanel.svelte';
   import RevealPrompt from '../components/accept/RevealPrompt.svelte';
   import DecryptedSecret from '../components/accept/DecryptedSecret.svelte';
   import LinkNotFound from './LinkNotFound.svelte';
   import { router } from '../lib/router.svelte.js';
   import { getSecret, acceptSecret } from '../lib/api.js';
   import { decryptSecretClient, hasValidDecryptionKey } from '../lib/crypto.js';
-  import { ACCEPT_PANEL } from '../lib/content.js';
   import { useCountdown } from '../composables/useCountdown.svelte.js';
 
   let secretId = $derived(router.searchParams.get('s') || '');
@@ -80,8 +78,6 @@
   <LinkNotFound />
 {:else}
   <div class="page accept-page">
-    <LeftPanel {...ACCEPT_PANEL} />
-
     <div class="right-panel">
       <div class="accept-container">
         {#if isAccepted}

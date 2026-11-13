@@ -4,13 +4,9 @@
 @use "accept/secret-field";
 
 .accept-page {
-  .right-panel {
-    align-items: center;
-  }
-
   .accept-container {
     width: 100%;
-    max-width: 620px;
+    max-width: 580px;
     box-sizing: border-box;
   }
 
@@ -30,10 +26,6 @@
       letter-spacing: -0.5px;
       line-height: 1.15;
       margin: 0;
-
-      .accent {
-        color: $accent;
-      }
     }
 
     .accept-sub {
@@ -49,23 +41,23 @@
       gap: 9px;
       padding: 7px 13px;
       border-radius: $radius-sm;
-      background: rgba(245, 200, 66, 0.1);
-      border: 1px solid rgba(245, 200, 66, 0.35);
+      background: rgba(var(--accent-rgb), 0.1);
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
       margin-top: 2px;
       align-self: flex-start;
 
       .warning-icon {
-        color: $accent;
+        color: $accent-text;
         flex-shrink: 0;
       }
 
       .warning-text {
         font-size: 13.5px;
-        color: #fcebbb;
+        color: var(--text-hl-c);
         line-height: 1.45;
 
         .warning-strong {
-          color: $accent;
+          color: $accent-text;
           font-weight: 700;
         }
       }
@@ -75,8 +67,8 @@
   .reveal-error-msg {
     font-size: 13.5px;
     color: $danger;
-    background: rgba(224, 92, 92, 0.1);
-    border: 1px solid rgba(224, 92, 92, 0.3);
+    background: rgba(var(--danger-rgb), 0.1);
+    border: 1px solid rgba(var(--danger-rgb), 0.3);
     border-radius: $radius-sm;
     padding: 10px 14px;
     text-align: center;

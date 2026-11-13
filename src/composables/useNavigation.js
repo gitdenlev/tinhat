@@ -10,5 +10,9 @@ export function useNavigation() {
     goTo(e, '/');
   }
 
-  return { goTo, goHome };
+  function goNew(e) {
+    goTo(e, '/new');
+  }
+
+  return { goTo, goHome, goNew };
 }

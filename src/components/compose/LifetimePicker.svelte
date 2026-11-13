@@ -1,13 +1,12 @@
 <script>
-  import Clock from '@lucide/svelte/icons/clock';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Check from '@lucide/svelte/icons/check';
 
   const OPTIONS = [
-    { val: 300, label: '5 min', full: '5 minutes' },
-    { val: 3600, label: '1 hour', full: '1 hour' },
-    { val: 21600, label: '6 hours', full: '6 hours' },
-    { val: 86400, label: '24 hours', full: '24 hours' }
+    { val: 300, label: '5m', full: '5m' },
+    { val: 3600, label: '1h', full: '1h' },
+    { val: 21600, label: '6h', full: '6h' },
+    { val: 86400, label: '24h', full: '24h' }
   ];
 
   let { value = $bindable(3600) } = $props();
@@ -45,7 +44,6 @@
     aria-expanded={isOpen}
     title="Secret lifetime: {currentLabel}"
   >
-    <Clock size={13} strokeWidth={2.2} class="pill-clock-icon" aria-hidden="true" />
     <span class="pill-label">{currentLabel}</span>
     <ChevronDown size={12} strokeWidth={2.3} class="pill-chevron {isOpen ? 'rotate' : ''}" aria-hidden="true" />
   </button>

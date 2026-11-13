@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════
-// accept/_reveal-warning.scss — Reveal confirmation box & timer pill
+// accept/_reveal-warning.scss — Reveal confirmation box & timer
 // ══════════════════════════════════════════════════════════════════
 @use "../variables" as *;
 @use "../mixins" as *;
@@ -21,13 +21,13 @@
     display: flex;
     align-items: flex-start;
     gap: 14px;
-    background: rgba(245, 200, 66, 0.08);
-    border: 1.5px solid rgba(245, 200, 66, 0.28);
+    background: rgba(var(--accent-rgb), 0.08);
+    border: 1.5px solid rgba(var(--accent-rgb), 0.28);
     border-radius: $radius-md;
     padding: 16px 18px;
 
     .warning-icon {
-      color: $accent;
+      color: $accent-text;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -58,29 +58,26 @@
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          background: rgba(13, 16, 29, 0.88);
-          border: 1px solid rgba(245, 200, 66, 0.38);
-          border-radius: $radius-pill;
-          padding: 4px 10px 4px 9px;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-          backdrop-filter: blur(4px);
+          background: var(--bg-chip);
+          border: 1px solid rgba(var(--accent-rgb), 0.35);
+          border-radius: 7px;
+          padding: 4px 9px;
           user-select: none;
           flex-shrink: 0;
 
           .pill-clock-icon {
-            color: $accent;
+            color: $accent-text;
             flex-shrink: 0;
             animation: clock-tick 3s ease-in-out infinite;
           }
 
           .timer-pill-text {
-            font-family: $font-sans;
+            font-family: $font-mono;
             font-variant-numeric: tabular-nums;
             font-feature-settings: "tnum";
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 600;
-            color: #fdf0c7;
-            letter-spacing: -0.1px;
+            color: var(--text-hl-b);
             white-space: nowrap;
           }
         }
@@ -88,7 +85,7 @@
 
       span {
         font-size: 13px;
-        color: #a8b1cf;
+        color: var(--text-soft-2);
         line-height: 1.5;
       }
     }

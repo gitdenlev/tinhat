@@ -1,38 +1,42 @@
-$bg-dark:          #0d0f1a;
-$bg-dark-alt:      #101423;
-$bg-panel:         #111326;
-$bg-card:          #161929;
-$bg-inner:         #1a1e30;
-$bg-code:          #0b0f1c;
+// Colours resolve to CSS custom properties defined in _themes.scss.
+$bg-dark:          var(--bg-dark);
+$bg-dark-alt:      var(--bg-dark-alt);
+$bg-panel:         var(--bg-panel);
+$bg-card:          var(--bg-card);
+$bg-inner:         var(--bg-inner);
+$bg-code:          var(--bg-code);
 
-$border:           #2a2f4a;
-$border-alt:       #2a3050;
-$border-focus:     rgba(245, 200, 66, 0.55);
+$border:           var(--border);
+$border-alt:       var(--border-alt);
+$border-focus:     rgba(var(--accent-rgb), 0.55);
 
-$accent:           #f5c842;
-$accent-hover:     #e6b830;
-$accent-dim:       rgba(245, 200, 66, 0.12);
-$accent-glow:      rgba(245, 200, 66, 0.25);
+$accent:           var(--accent);
+$accent-hover:     var(--accent-hover);
+$accent-text:      var(--accent-text);
+$accent-dim:       rgba(var(--accent-rgb), 0.12);
+$accent-glow:      rgba(var(--accent-rgb), 0.25);
 
-$text-primary:     #ffffff;
-$text-light:       #f4f1ff;
-$text-muted:       #9aa3c7;
-$text-muted-alt:   #b6bfe0;
-$text-dim:         #767fa2;
-$text-soft:        #a4adcd;
+$text-primary:     var(--text-primary);
+$text-light:       var(--text-light);
+$text-muted:       var(--text-muted);
+$text-muted-alt:   var(--text-muted-alt);
+$text-dim:         var(--text-dim);
+$text-soft:        var(--text-soft);
 
-$danger:           #e05c5c;
-$success:          #7cf0c0;
+$danger:           var(--danger);
+$success:          var(--success);
 
-$font-sans:        'Inter', system-ui, -apple-system, sans-serif;
-$font-heading:     'Inter', system-ui, -apple-system, sans-serif;
-$font-body:        'Inter', system-ui, -apple-system, sans-serif;
-$font-mono:        'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+$font-sans:        'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+$font-heading:     'Bricolage Grotesque', 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$font-body:        'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+// Mono is reserved for the secret itself and for links.
+$font-mono:        'IBM Plex Mono', 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
 
-$radius-sm:        8px;
-$radius-md:        12px;
-$radius-lg:        14px;
-$radius-card:      20px;
+// Straight corners with a light radius; pills are avoided.
+$radius-sm:        4px;
+$radius-md:        6px;
+$radius-lg:        6px;
+$radius-card:      8px;
 $radius-pill:      999px;
 
 $transition-fast:   0.15s ease;

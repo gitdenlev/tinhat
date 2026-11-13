@@ -101,6 +101,34 @@ curl -X POST https://your-tinhat-domain/api/secrets \
 
 ---
 
+## 🤖 MCP Server (AI Agent Integration)
+
+Tinhat includes a local **Model Context Protocol (MCP)** server (`mcp_server.py`) that lets AI assistants (Claude Desktop, Cursor, Antigravity, Windsurf, etc.) create, inspect, and read self-destructing secrets while preserving **100% client-side `AES-256-GCM` encryption**.
+
+### Available MCP Tools
+* `create_secret(text, lifetime=3600)` — Encrypts `text` locally with `AES-256-GCM`, uploads only the ciphertext, and returns a shareable `https://.../accept?s=<id>#<key>` link.
+* `check_secret_status(url_or_id)` — Checks whether a link is still active and how many seconds remain without burning it.
+* `read_secret(url, key=None)` — Validates the decryption key first, atomically burns the secret on the server, and decrypts it locally.
+* `get_quota()` — Returns server health, storage backend (`redis` / `memory`), and remaining daily link quota.
+
+### Configuration (`mcp_config.json` / `claude_desktop_config.json`)
+```json
+{
+  "mcpServers": {
+    "tinhat": {
+      "command": "/absolute/path/to/shhh/.venv/bin/python",
+      "args": ["/absolute/path/to/shhh/mcp_server.py"],
+      "env": {
+        "TINHAT_URL": "https://tinhat.onrender.com"
+      }
+    }
+  }
+}
+```
+*(Set `TINHAT_URL` to `http://127.0.0.1:8000` when testing against a local server).*
+
+---
+
 ## 🚀 Free Hosting: Render + Upstash
 
 Render's free tier spins the service down after ~15 minutes without traffic, which wipes in-memory secrets. Use Redis so links survive sleep, restarts and redeploys:
