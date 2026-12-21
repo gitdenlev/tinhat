@@ -6,7 +6,8 @@
 .accept-page {
   .accept-container {
     width: 100%;
-    max-width: 580px;
+    max-width: 560px;
+    margin: auto 0;
     box-sizing: border-box;
   }
 
@@ -15,52 +16,151 @@
     animation: fade-in 0.2s ease-out;
   }
 
+  .accept-card {
+    padding: 28px 26px 26px;
+    border-radius: 18px;
+    background: #171614;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+
+    @include mobile {
+      padding: 22px 18px 20px;
+      border-radius: 16px;
+    }
+  }
+
+  // ── Minimalist Reveal Button ─────────────────────────────────────
+  .accept-reveal-btn {
+    @include button-reset;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: 999px;
+    background: $accent;
+    color: var(--accent-ink);
+    font-family: $font-sans;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    box-shadow: 0 8px 26px rgba(var(--accent-rgb), 0.22);
+    transition:
+      background-color 0.16s ease,
+      box-shadow 0.16s ease,
+      transform 0.12s ease,
+      opacity 0.16s ease;
+
+    &:hover:not(:disabled) {
+      background: $accent-hover;
+      box-shadow: 0 10px 30px rgba(var(--accent-rgb), 0.28);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    &:disabled {
+      cursor: progress;
+      opacity: 0.78;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $accent;
+      outline-offset: 3px;
+    }
+  }
+
+  // ── Decrypted Header & Inline Copy ───────────────────────────────
+  .decrypted-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+
+    @media (max-width: 440px) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+  }
+
+  .decrypted-copy-btn {
+    @include button-reset;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: $text-primary;
+    font-family: $font-sans;
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color 0.16s ease,
+      border-color 0.16s ease,
+      color 0.16s ease,
+      transform 0.12s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &.is-copied {
+      background: rgba(var(--accent-rgb), 0.14);
+      border-color: rgba(var(--accent-rgb), 0.42);
+      color: $accent;
+
+      &:hover {
+        background: rgba(var(--accent-rgb), 0.18);
+        border-color: rgba(var(--accent-rgb), 0.5);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid $accent;
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 440px) {
+      width: 100%;
+      height: 44px;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+  }
+
   // ── Heading ───────────────────────────────────────────────────────
   .card-heading {
     @include flex-col(8px);
 
     .accept-title {
       font-size: 28px;
-      font-weight: 800;
+      font-weight: 700;
       color: $text-primary;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.025em;
       line-height: 1.15;
       margin: 0;
     }
 
     .accept-sub {
-      font-size: 14px;
+      font-size: 14.5px;
       color: $text-soft;
-      line-height: 1.5;
+      line-height: 1.55;
       margin: 0;
-    }
-
-    .shown-once-warning {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 7px 13px;
-      border-radius: $radius-sm;
-      background: rgba(var(--accent-rgb), 0.1);
-      border: 1px solid rgba(var(--accent-rgb), 0.35);
-      margin-top: 2px;
-      align-self: flex-start;
-
-      .warning-icon {
-        color: $accent-text;
-        flex-shrink: 0;
-      }
-
-      .warning-text {
-        font-size: 13.5px;
-        color: var(--text-hl-c);
-        line-height: 1.45;
-
-        .warning-strong {
-          color: $accent-text;
-          font-weight: 700;
-        }
-      }
     }
   }
 
@@ -76,44 +176,12 @@
     box-sizing: border-box;
     margin: 0;
   }
-
-  // ── Reveal Button ─────────────────────────────────────────────────
-  .action-row {
-    display: flex;
-    width: 100%;
-
-    .btn-reveal {
-      @include button-primary;
-      @include flex-center;
-      gap: 8px;
-      width: 100%;
-      height: 50px;
-      padding: 0 20px;
-      font-size: 15.5px;
-      border-radius: $radius-md;
-      box-sizing: border-box;
-    }
-  }
-
-  // ── Privacy Note ──────────────────────────────────────────────────
-  .accept-footer {
-    @include flex-col(10px);
-    align-items: center;
-    width: 100%;
-  }
-
-  .privacy-note {
-    text-align: center;
-    font-size: 12.5px;
-    color: $text-dim;
-    margin: 0;
-  }
 }
 
 @include tablet {
   .accept-page {
     .accept-container {
-      max-width: 560px;
+      max-width: 540px;
       width: 100%;
     }
 
@@ -124,11 +192,6 @@
     .card-heading {
       .accept-title {
         font-size: 24px;
-      }
-
-      .shown-once-warning {
-        width: 100%;
-        box-sizing: border-box;
       }
     }
   }
@@ -145,5 +208,12 @@
         font-size: 13.5px;
       }
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accept-page .accept-reveal-btn,
+  .accept-page .decrypted-copy-btn {
+    transition: none;
   }
 }

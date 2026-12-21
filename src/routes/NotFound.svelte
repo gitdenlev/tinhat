@@ -28,10 +28,10 @@
   }
 
   .huge-number {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: clamp(100px, 18vw, 170px);
+    font-family: 'Geist', 'Inter', sans-serif;
+    font-size: clamp(88px, 22vw, 170px);
     font-weight: 800;
-    letter-spacing: -6px;
+    letter-spacing: -0.04em;
     line-height: 0.9;
     background: linear-gradient(180deg, var(--text-primary) 15%, rgba(var(--fg-rgb), 0.15) 100%);
     -webkit-background-clip: text;

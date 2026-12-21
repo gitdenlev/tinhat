@@ -1,9 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
-  <!-- Tinhat foil-hat mark: bent tip + crimped brim -->
-  <rect width="24" height="24" rx="5" fill="#12110F" />
-  <g stroke="#F3EFE7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M7 17.6C8.8 12.6 10.2 8.4 11.3 5.6C11.9 4 13.5 3.4 14.8 4.5" />
-    <path d="M12.4 4.7C14 8.8 15.6 13 17 17.6" />
-    <path d="M3.5 17.2L6.2 18.9L9 19.6L12 19.2L15 19.6L17.8 18.9L20.5 17.2" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="brimGrad" x1="12.07" y1="95.41" x2="117.59" y2="117.13" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="48%" stop-color="#E5E6E8" />
+      <stop offset="76%" stop-color="#8B8D91" />
+      <stop offset="100%" stop-color="#3A3C40" />
+    </linearGradient>
+
+    <linearGradient id="coneGrad" x1="65.86" y1="10.58" x2="65.86" y2="95.41" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="32%" stop-color="#F2F3F5" />
+      <stop offset="68%" stop-color="#B0B2B6" />
+      <stop offset="100%" stop-color="#5E6064" />
+    </linearGradient>
+
+    <linearGradient id="bandGrad" x1="28.62" y1="97.48" x2="97.31" y2="97.48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171719" />
+      <stop offset="50%" stop-color="#2D2F33" />
+      <stop offset="100%" stop-color="#151517" />
+    </linearGradient>
+  </defs>
+
+  <ellipse
+    cx="64.1"
+    cy="104.1"
+    rx="60.0"
+    ry="15.72"
+    fill="url(#brimGrad)"
+  />
+
+  <path
+    d="M 29.86 93.34
+       C 34.83 71.62, 47.66 35.82, 60.48 15.55
+       C 64.83 8.93, 70.0 7.27, 75.17 8.93
+       C 81.59 11.0, 90.28 17.62, 90.48 22.38
+       C 90.69 25.69, 85.72 26.72, 79.31 25.27
+       C 75.38 24.44, 74.14 26.31, 73.93 31.69
+       C 73.72 50.93, 79.1 78.03, 94.83 94.17
+       Q 63.38 98.72 29.86 93.34 Z"
+    fill="url(#coneGrad)"
+  />
+
+  <path
+    d="M 29.86 92.93
+       Q 63.38 98.31 94.62 93.55
+       L 97.72 98.93
+       Q 63.38 104.31 28.62 98.72
+       Z"
+    fill="url(#bandGrad)"
+  />
 </svg>

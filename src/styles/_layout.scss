@@ -24,7 +24,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: safe center;
     padding: 36px 48px;
     box-sizing: border-box;
     overflow-y: auto;
@@ -58,11 +58,11 @@
 
 @include mobile {
   .page {
-    min-height: calc(100dvh - 55px);
+    min-height: calc(100dvh - 59px);
 
     .right-panel {
-      min-height: calc(100dvh - 55px);
-      padding: 24px 16px 32px;
+      min-height: calc(100dvh - 59px);
+      padding: 20px max(16px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
     }
   }
 }

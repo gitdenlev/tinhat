@@ -41,19 +41,12 @@ const ROUTES = {
     description: 'One-time secret. Opens once, then it’s gone.',
     canonical: null,
     index: false
-  },
-  '/link-not-found': {
-    title: 'This secret has burned — Tinhat',
-    description: 'This link has expired or was already opened.',
-    canonical: null,
-    index: false
   }
 };
 
 const ALIASES = {
   '': '/',
-  '/compose': '/new',
-  '/expired': '/link-not-found'
+  '/compose': '/new'
 };
 
 const NOT_FOUND = {

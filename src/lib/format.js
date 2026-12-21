@@ -12,10 +12,10 @@ export function formatWaitTime(seconds) {
   return safeMins === 1 ? '1 minute' : `${safeMins} minutes`;
 }
 
-/** Countdown label, e.g. "1d 02h 05m 09s". */
+/** Countdown label, e.g. "1d 02h 05m 09s", "59m 20s", or "45s". */
 export function formatTimeRemaining(totalSec) {
   if (totalSec == null) return '';
-  if (totalSec <= 0) return '00:00';
+  if (totalSec <= 0) return '0s';
   const d = Math.floor(totalSec / 86400);
   const h = Math.floor((totalSec % 86400) / 3600);
   const m = Math.floor((totalSec % 3600) / 60);
@@ -24,6 +24,7 @@ export function formatTimeRemaining(totalSec) {
   const pad = (n) => String(n).padStart(2, '0');
 
   if (d > 0) return `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
-  if (h > 0) return `${pad(h)}h ${pad(m)}m ${pad(s)}s`;
-  return `${pad(m)}m ${pad(s)}s`;
+  if (h > 0) return `${h}h ${pad(m)}m ${pad(s)}s`;
+  if (m > 0) return `${m}m ${pad(s)}s`;
+  return `${s}s`;
 }

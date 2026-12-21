@@ -26,11 +26,11 @@ $text-soft:        var(--text-soft);
 $danger:           var(--danger);
 $success:          var(--success);
 
-$font-sans:        'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-$font-heading:     'Bricolage Grotesque', 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-$font-body:        'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+$font-sans:        'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+$font-heading:     'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$font-body:        'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 // Mono is reserved for the secret itself and for links.
-$font-mono:        'IBM Plex Mono', 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+$font-mono:        'Geist Mono', 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
 
 // Straight corners with a light radius; pills are avoided.
 $radius-sm:        4px;

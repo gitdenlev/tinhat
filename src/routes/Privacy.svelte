@@ -2,7 +2,7 @@
   import DocsPage from '../components/DocsPage.svelte';
 </script>
 
-<DocsPage title="Privacy Policy">
+<DocsPage title="Privacy Policy" updatedAt="Updated Oct 2026">
   <section class="docs-section">
     <h3>Zero Knowledge &amp; Zero Accounts</h3>
     <p>

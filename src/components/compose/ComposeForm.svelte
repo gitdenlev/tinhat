@@ -5,35 +5,41 @@
   import { useClipboard } from '../../composables/useClipboard.svelte.js';
   import { createSecret } from '../../lib/api.js';
   import { encryptSecretClient } from '../../lib/crypto.js';
+  import Clock from '@lucide/svelte/icons/clock';
+  import Timer from '@lucide/svelte/icons/timer';
+  import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import ArrowUp from '@lucide/svelte/icons/arrow-up';
+  import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+  import Copy from '@lucide/svelte/icons/copy';
+  import Check from '@lucide/svelte/icons/check';
 
   let { autofocus = false } = $props();
 
   const MAX_LENGTH = 10000;
-  const MIN_HEIGHT_DESKTOP = 156;
-  const MIN_HEIGHT_MOBILE = 128;
+  const MIN_HEIGHT_DESKTOP = 160;
+  const MIN_HEIGHT_MOBILE = 136;
   const MAX_HEIGHT = 380;
 
   const LIFETIMES = [
-    { value: 300, short: '5m', label: '5 min' },
-    { value: 3600, short: '1h', label: '1 hour' },
-    { value: 21600, short: '6h', label: '6 hours' },
-    { value: 86400, short: '24h', label: '24 hours' }
+    { value: 300,   short: '5m',  label: '5 minutes',  icon: 'timer' },
+    { value: 900,   short: '15m', label: '15 minutes', icon: 'timer' },
+    { value: 3600,  short: '1h',  label: '1 hour',     icon: 'clock' },
+    { value: 21600, short: '6h',  label: '6 hours',    icon: 'clock' },
+    { value: 86400, short: '24h', label: '24 hours',   icon: 'clock' }
   ];
 
-  // Scramble: plaintext → random noise → the real ciphertext, left to right.
-  const NOISE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-  const SCRAMBLE_MS = 850;
-  const HOLD_MS = 400;
-  const MAX_SCRAMBLE_CHARS = 1500;
+  const ENCRYPT_ANIM_MS = 1400;
 
   const quota = useQuota();
-  const clipboard = useClipboard();
+  const clipboard = useClipboard(2200);
 
   let text = $state('');
-  let lifetime = $state(3600);
-  /** idle → encrypting (scramble runs) → done (link shown) */
+  let ttlIndex = $state(2); // default: 1 hour (3600s)
+  let ttlMenuOpen = $state(false);
+  /** idle → encrypting (brief skeleton sweep) → done (link shown) */
   let phase = $state('idle');
-  let scrambleText = $state('');
+  let skeletonLines = $state([]);
+  let lockedHeight = $state(null);
   let errorMessage = $state('');
   let shake = $state(false);
   let showQuotaModal = $state(false);
@@ -41,10 +47,14 @@
 
   let textareaEl = $state(null);
   let copyBtnEl = $state(null);
+  let ttlWrapEl = $state(null);
   let runId = 0;
 
+  let currentTtl = $derived(LIFETIMES[ttlIndex] ?? LIFETIMES[1]);
+  let lifetime = $derived(currentTtl.value);
+
   let busy = $derived(phase === 'encrypting');
-  let shownText = $derived(busy && scrambleText ? scrambleText : text);
+  let hasText = $derived(text.trim().length > 0);
   let urlParts = $derived.by(() => {
     const i = url.indexOf('#');
     return i < 0 ? { base: url, key: '' } : { base: url.slice(0, i), key: url.slice(i) };
@@ -61,19 +71,40 @@
   }
 
   function autoResize() {
-    if (!textareaEl) return;
+    if (!textareaEl || busy) return;
     textareaEl.style.height = 'auto';
     const next = Math.min(Math.max(textareaEl.scrollHeight, minHeight()), MAX_HEIGHT);
     textareaEl.style.height = `${next}px`;
   }
 
   $effect(() => {
-    shownText;
+    text;
     autoResize();
   });
 
   $effect(() => {
-    if (autofocus && textareaEl) textareaEl.focus();
+    if (autofocus && textareaEl && phase === 'idle') textareaEl.focus();
+  });
+
+  // Close TTL popover on outside click or Escape
+  $effect(() => {
+    if (!ttlMenuOpen) return;
+    const onPointerDown = (e) => {
+      if (ttlWrapEl && !ttlWrapEl.contains(e.target)) {
+        ttlMenuOpen = false;
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        ttlMenuOpen = false;
+      }
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   });
 
   function nudge() {
@@ -81,31 +112,17 @@
     setTimeout(() => { shake = false; }, 500);
   }
 
-  function scramble(source, cipher, id) {
-    return new Promise((resolve) => {
-      const chars = Array.from(source).slice(0, MAX_SCRAMBLE_CHARS);
-      const n = Math.max(1, chars.length);
-      const starts = chars.map((_, i) => (i / n) * 0.55 + Math.random() * 0.15);
-      const ends = starts.map((s) => s + 0.15 + Math.random() * 0.15);
-      let c = 0;
-      const target = chars.map((ch) => (ch === '\n' ? '\n' : cipher[c++ % cipher.length]));
-      const t0 = performance.now();
+  function buildSkeletonLines(heightPx) {
+    const innerHeight = Math.max(100, (heightPx || minHeight()) - 36);
+    const count = Math.max(5, Math.min(14, Math.round(innerHeight / 23)));
+    const pattern = [86, 94, 72, 90, 78, 64, 92, 82, 70, 88];
+    const maxStagger = 280;
 
-      const frame = (now) => {
-        if (id !== runId) return resolve();
-        const p = Math.min(1, (now - t0) / SCRAMBLE_MS);
-        let out = '';
-        for (let i = 0; i < chars.length; i++) {
-          if (chars[i] === '\n') out += '\n';
-          else if (p < starts[i]) out += chars[i];
-          else if (p < ends[i]) out += NOISE[(Math.random() * NOISE.length) | 0];
-          else out += target[i];
-        }
-        scrambleText = out;
-        if (p < 1) requestAnimationFrame(frame);
-        else resolve();
-      };
-      requestAnimationFrame(frame);
+    return Array.from({ length: count }, (_, idx) => {
+      const isLast = idx === count - 1;
+      const width = isLast ? 52 : pattern[idx % pattern.length];
+      const delay = count > 1 ? Math.round((idx / (count - 1)) * maxStagger) : 0;
+      return { width, delay };
     });
   }
 
@@ -113,6 +130,7 @@
     event?.preventDefault();
     if (busy) return;
 
+    ttlMenuOpen = false;
     const trimmed = text.trim();
     if (!trimmed) {
       nudge();
@@ -128,15 +146,13 @@
     }
 
     const id = ++runId;
+    lockedHeight = textareaEl ? textareaEl.offsetHeight : minHeight();
+    skeletonLines = buildSkeletonLines(lockedHeight);
     phase = 'encrypting';
-    scrambleText = '';
 
     try {
       const { payload, key } = await encryptSecretClient(trimmed);
-      const cipher = payload.replace(/^e2ee:v1:/, '').replace('.', '');
-      const animation = reducedMotion()
-        ? Promise.resolve()
-        : scramble(text, cipher, id).then(() => wait(HOLD_MS));
+      const animation = reducedMotion() ? Promise.resolve() : wait(ENCRYPT_ANIM_MS);
       const [result] = await Promise.all([createSecret({ text: payload, lifetime }), animation]);
       if (id !== runId) return;
 
@@ -149,13 +165,16 @@
       );
       url = `${window.location.origin}/accept?s=${result.id}${key ? `#${key}` : ''}`;
       text = '';
+      skeletonLines = [];
+      lockedHeight = null;
       phase = 'done';
       await tick();
       copyBtnEl?.focus();
     } catch (err) {
       runId++;
       phase = 'idle';
-      scrambleText = '';
+      skeletonLines = [];
+      lockedHeight = null;
       if (err?.status === 429) {
         quota.exhaust(err.quota);
         showQuotaModal = true;
@@ -174,42 +193,132 @@
 
 {#if phase !== 'done'}
   <form class="cf" onsubmit={handleSubmit} novalidate>
-    <div class="cf-field" class:is-shaking={shake} class:is-busy={busy}>
-      <label class="cf-label" for="cf-secret">Your secret</label>
-      <textarea
-        id="cf-secret"
-        bind:this={textareaEl}
-        class="cf-input"
-        placeholder="Wi-Fi password for the guest room"
-        maxlength={MAX_LENGTH}
-        spellcheck="false"
-        autocomplete="off"
-        readonly={busy}
-        aria-busy={busy}
-        value={shownText}
-        oninput={(e) => { text = e.currentTarget.value; }}
-        onkeydown={handleKeydown}
-      ></textarea>
-      <span class="cf-count" aria-hidden="true">{text.length.toLocaleString('en-US')} / 10,000</span>
-    </div>
+    <div class="cf-composer" class:is-shaking={shake} class:is-busy={busy} class:has-text={hasText}>
+      <label class="sr-only" for="cf-secret">Your secret</label>
 
-    <div class="cf-controls">
-      <fieldset class="cf-ttl" disabled={busy}>
-        <legend class="cf-ttl-legend">Delete after</legend>
-        <div class="cf-ttl-options">
-          {#each LIFETIMES as opt}
-            <label class="cf-ttl-option" class:is-active={lifetime === opt.value}>
-              <input type="radio" name="lifetime" value={opt.value} bind:group={lifetime} />
-              <span class="ttl-desktop">{opt.label}</span>
-              <span class="ttl-mobile" aria-hidden="true">{opt.short}</span>
-            </label>
-          {/each}
+      <div class="cf-input-stage">
+        <textarea
+          id="cf-secret"
+          bind:this={textareaEl}
+          class="cf-input"
+          placeholder="Wi-Fi password, API key, or private note…"
+          maxlength={MAX_LENGTH}
+          spellcheck="false"
+          autocomplete="off"
+          readonly={busy}
+          aria-busy={busy}
+          value={text}
+          oninput={(e) => {
+            text = e.currentTarget.value;
+            if (errorMessage) errorMessage = '';
+          }}
+          onkeydown={handleKeydown}
+        ></textarea>
+
+        {#if busy}
+          <div
+            class="cf-encrypt-skeleton"
+            style={lockedHeight ? `height: ${lockedHeight}px;` : undefined}
+            aria-hidden="true"
+          >
+            {#each skeletonLines as line}
+              <span
+                class="cf-skeleton-line"
+                style={`width: ${line.width}%; --delay: ${line.delay}ms;`}
+              ></span>
+            {/each}
+          </div>
+        {/if}
+      </div>
+
+      <!-- Inside-textarea bottom toolbar -->
+      <div class="cf-toolbar">
+        <div class="cf-toolbar-left">
+          <!-- Retention popover trigger -->
+          <div class="cf-ttl-wrap" bind:this={ttlWrapEl}>
+            <button
+              type="button"
+              class="cf-ttl-trigger"
+              class:is-open={ttlMenuOpen}
+              disabled={busy}
+              aria-haspopup="dialog"
+              aria-expanded={ttlMenuOpen}
+              aria-controls="cf-ttl-popover"
+              onclick={() => { ttlMenuOpen = !ttlMenuOpen; }}
+            >
+              <Clock size={14} strokeWidth={2.1} class="cf-ttl-icon" aria-hidden="true" />
+              <span class="cf-ttl-prefix">Delete after</span>
+              <span class="cf-ttl-val">{currentTtl.label}</span>
+              <ChevronDown
+                size={14}
+                strokeWidth={2.2}
+                class="cf-ttl-chev {ttlMenuOpen ? 'is-open' : ''}"
+                aria-hidden="true"
+              />
+            </button>
+
+            {#if ttlMenuOpen}
+              <div
+                id="cf-ttl-popover"
+                class="cf-ttl-popover"
+                role="listbox"
+                aria-label="Delete secret after"
+              >
+                <span class="cf-pop-caret" aria-hidden="true"></span>
+
+                <div class="cf-pop-list">
+                  {#each LIFETIMES as opt, idx}
+                    {@const isSelected = ttlIndex === idx}
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      class="cf-pop-item"
+                      class:is-active={isSelected}
+                      onclick={() => {
+                        ttlIndex = idx;
+                        ttlMenuOpen = false;
+                      }}
+                    >
+                      <span class="cf-pop-item-left">
+                        {#if opt.icon === 'timer'}
+                          <Timer size={16} strokeWidth={1.85} class="cf-pop-item-icon" aria-hidden="true" />
+                        {:else}
+                          <Clock size={16} strokeWidth={1.85} class="cf-pop-item-icon" aria-hidden="true" />
+                        {/if}
+                        <span>{opt.label}</span>
+                      </span>
+                      {#if isSelected}
+                        <Check size={15} strokeWidth={2.3} class="cf-pop-check" aria-hidden="true" />
+                      {/if}
+                    </button>
+                  {/each}
+                </div>
+              </div>
+            {/if}
+          </div>
         </div>
-      </fieldset>
 
-      <button type="submit" class="cf-submit" disabled={busy}>
-        {busy ? 'Encrypting…' : 'Generate link'}
-      </button>
+        <div class="cf-toolbar-right">
+          <button
+            type="submit"
+            class="cf-submit"
+            class:is-ready={hasText && !busy}
+            class:is-busy={busy}
+            disabled={!hasText || busy}
+          >
+            {#if busy}
+              <LoaderCircle size={15} strokeWidth={2.4} class="spin-icon" aria-hidden="true" />
+              <span>Encrypting…</span>
+            {:else}
+              <span>Generate link</span>
+              <span class="cf-submit-arrow" aria-hidden="true">
+                <ArrowUp size={15} strokeWidth={2.4} />
+              </span>
+            {/if}
+          </button>
+        </div>
+      </div>
     </div>
 
     {#if errorMessage}
@@ -218,26 +327,38 @@
   </form>
 {:else}
   <div class="cf cf-result" role="region" aria-labelledby="cf-result-title">
-    <div class="cf-result-head">
-      <div class="cf-result-titles">
-        <p class="cf-label" id="cf-result-title">Your one-time link</p>
-        <p class="cf-sub">Shown once. Copy and send it.</p>
+    <div class="cf-result-card">
+      <div class="cf-result-head">
+        <div class="cf-result-titles">
+          <p class="cf-result-title" id="cf-result-title">Your one-time link</p>
+          <p class="cf-sub">Shown once. Expires in {currentTtl.label} or immediately after opening.</p>
+        </div>
+      </div>
+
+      <div class="cf-link-row" class:is-copied={clipboard.copied}>
+        <p class="cf-link">
+          <span class="cf-link-base">{urlParts.base}</span><span class="cf-link-key">{urlParts.key}</span>
+        </p>
+
+        <button
+          type="button"
+          class="cf-copy-inline"
+          class:is-copied={clipboard.copied}
+          bind:this={copyBtnEl}
+          onclick={() => clipboard.copy(url)}
+          aria-live="polite"
+          aria-label={clipboard.copied ? 'Copied to clipboard' : 'Copy link'}
+        >
+          {#if clipboard.copied}
+            <Check size={14} strokeWidth={2.4} aria-hidden="true" />
+            <span>Copied</span>
+          {:else}
+            <Copy size={14} strokeWidth={2.1} aria-hidden="true" />
+            <span>Copy</span>
+          {/if}
+        </button>
       </div>
     </div>
-
-    <p class="cf-link">
-      <span class="cf-link-base">{urlParts.base}</span><span class="cf-link-key">{urlParts.key}</span>
-    </p>
-
-    <button
-      type="button"
-      class="cf-submit cf-copy-btn"
-      bind:this={copyBtnEl}
-      onclick={() => clipboard.copy(url)}
-      aria-live="polite"
-    >
-      {clipboard.copied ? 'Copied' : 'Copy link'}
-    </button>
   </div>
 {/if}
 

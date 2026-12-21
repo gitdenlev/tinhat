@@ -1,28 +1,40 @@
 <script>
   import { useClipboard } from '../../composables/useClipboard.svelte.js';
-  import CopyButton from '../CopyButton.svelte';
   import SecretField from './SecretField.svelte';
-  import AlertTriangle from '@lucide/svelte/icons/alert-triangle';
+  import Copy from '@lucide/svelte/icons/copy';
+  import Check from '@lucide/svelte/icons/check';
 
   let { text } = $props();
 
-  const clipboard = useClipboard();
+  const clipboard = useClipboard(2200);
 </script>
 
-<div class="accept-state decrypted-state">
-  <div class="card-heading">
-    <h2 class="accept-title">Your secret</h2>
-    <div class="shown-once-warning" role="alert">
-      <AlertTriangle size={15} strokeWidth={2.2} class="warning-icon" />
-      <span class="warning-text">
-        <strong class="warning-strong">Shown once.</strong> Copy it before you leave this page.
-      </span>
+<div class="accept-state accept-card decrypted-state">
+  <div class="decrypted-head">
+    <div class="card-heading">
+      <h2 class="accept-title">Your secret</h2>
+      <p class="accept-sub">Shown once. Copy it before leaving.</p>
     </div>
+
+    <button
+      type="button"
+      class="decrypted-copy-btn"
+      class:is-copied={clipboard.copied}
+      onclick={() => text && clipboard.copy(text)}
+      aria-live="polite"
+      aria-label={clipboard.copied ? 'Copied to clipboard' : 'Copy secret'}
+    >
+      {#if clipboard.copied}
+        <Check size={14} strokeWidth={2.4} aria-hidden="true" />
+        <span>Copied</span>
+      {:else}
+        <Copy size={14} strokeWidth={2.1} aria-hidden="true" />
+        <span>Copy</span>
+      {/if}
+    </button>
   </div>
 
   {#if text}
     <SecretField {text} />
   {/if}
-
-  <CopyButton label="Copy secret" copied={clipboard.copied} onclick={() => text && clipboard.copy(text)} />
 </div>

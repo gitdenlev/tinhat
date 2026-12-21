@@ -1,7 +1,6 @@
 <script>
   import RevealPrompt from '../components/accept/RevealPrompt.svelte';
   import DecryptedSecret from '../components/accept/DecryptedSecret.svelte';
-  import LinkNotFound from './LinkNotFound.svelte';
   import { router } from '../lib/router.svelte.js';
   import { getSecret, acceptSecret } from '../lib/api.js';
   import { decryptSecretClient, hasValidDecryptionKey } from '../lib/crypto.js';
@@ -10,6 +9,7 @@
   let secretId = $derived(router.searchParams.get('s') || '');
   let secretKey = $derived((router.hash || window.location.hash || '').replace(/^#/, ''));
   let requiresKey = $state(false);
+  let isReady = $state(false);
   let isExpired = $state(false);
   let isDecrypting = $state(false);
   let decryptedData = $state(null);
@@ -17,16 +17,21 @@
 
   let isAccepted = $derived(decryptedData !== null);
 
+  function redirectTo404() {
+    isExpired = true;
+    router.replace('/404');
+  }
+
   const countdown = useCountdown({
     active: () => !isAccepted && !isExpired,
-    onExpire: () => { isExpired = true; }
+    onExpire: redirectTo404
   });
 
   $effect(() => {
     if (secretId) {
       loadSecret(secretId);
     } else {
-      isExpired = true;
+      redirectTo404();
     }
   });
 
@@ -36,16 +41,27 @@
       if (data && typeof data.timeout_seconds === 'number') {
         requiresKey = Boolean(data.encrypted);
         countdown.seconds = data.timeout_seconds;
-        if (countdown.seconds <= 0) isExpired = true;
+        if (countdown.seconds <= 0) {
+          redirectTo404();
+          return;
+        }
+        isReady = true;
+      } else {
+        redirectTo404();
       }
     } catch (err) {
-      isExpired = true;
+      redirectTo404();
     }
   }
 
+  /**
+   * Called when the recipient clicks the reveal button.
+   * Accidental crawlers or link-preview bots never trigger this handler.
+   */
   async function handleAccept() {
+    if (isDecrypting) return;
     if (!secretId) {
-      isExpired = true;
+      redirectTo404();
       return;
     }
     if (requiresKey && !hasValidDecryptionKey(secretKey)) {
@@ -63,7 +79,7 @@
       }
     } catch (err) {
       if (err?.status === 404) {
-        isExpired = true;
+        redirectTo404();
         return;
       }
       console.error(err);
@@ -74,9 +90,7 @@
   }
 </script>
 
-{#if isExpired}
-  <LinkNotFound />
-{:else}
+{#if isReady && !isExpired}
   <div class="page accept-page">
     <div class="right-panel">
       <div class="accept-container">

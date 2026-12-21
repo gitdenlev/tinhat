@@ -7,7 +7,6 @@
   import Privacy from './routes/Privacy.svelte';
   import Terms from './routes/Terms.svelte';
   import NotFound from './routes/NotFound.svelte';
-  import LinkNotFound from './routes/LinkNotFound.svelte';
   import Header from './components/Header.svelte';
 
   import { applySeo } from './lib/seo.js';
@@ -30,8 +29,6 @@
     <Compose />
   {:else if path === '/accept'}
     <Accept />
-  {:else if path === '/link-not-found' || path === '/expired'}
-    <LinkNotFound />
   {:else if path === '/privacy'}
     <Privacy />
   {:else if path === '/terms'}

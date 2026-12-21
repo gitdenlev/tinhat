@@ -1,32 +1,34 @@
 <script>
   import { formatTimeRemaining } from '../../lib/format.js';
-  import AlertTriangle from '@lucide/svelte/icons/alert-triangle';
-  import Clock from '@lucide/svelte/icons/clock';
 
   let { remainingSeconds = null } = $props();
 
   let timeLeft = $derived(formatTimeRemaining(remainingSeconds));
 </script>
 
-<div class="reveal-warning-box">
-  <div class="warning-icon" aria-hidden="true">
-    <AlertTriangle size={22} strokeWidth={2} />
+{#if remainingSeconds !== null}
+  <div
+    class="reveal-timer-pill"
+    role="status"
+    aria-label="Time remaining to open secret: {timeLeft}"
+    title="Time remaining before this link expires"
+  >
+    <svg
+      class="pill-clock-icon"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M12 12 L15.5 14" opacity="0.65" />
+      <line class="pill-clock-hand" x1="12" y1="12" x2="12" y2="5.5" />
+    </svg>
+    <span class="reveal-timer-value">{timeLeft}</span>
   </div>
-  <div class="warning-text">
-    <div class="warning-header-row">
-      <strong class="warning-title">Burns on first view</strong>
-      {#if remainingSeconds !== null}
-        <div
-          class="timer-pill"
-          role="status"
-          aria-label="Time remaining to open secret: {timeLeft}"
-          title="Time left to open this link: {timeLeft}"
-        >
-          <Clock size={13} strokeWidth={2.2} class="pill-clock-icon" aria-hidden="true" />
-          <span class="timer-pill-text">{timeLeft} left</span>
-        </div>
-      {/if}
-    </div>
-    <span>The message will be permanently deleted from the server immediately after opening. Protects against preview bots and accidental clicks.</span>
-  </div>
-</div>
+{/if}
