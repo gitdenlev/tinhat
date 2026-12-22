@@ -12,14 +12,12 @@
 </script>
 
 <div class="accept-state accept-card">
-  <div class="reveal-head">
-    <div class="card-heading">
-      <h2 class="accept-title">Reveal this secret?</h2>
-      <p class="accept-sub">Shown once, then deleted forever.</p>
-    </div>
-
-    <RevealWarning {remainingSeconds} />
+  <div class="card-heading">
+    <h2 class="accept-title">Reveal this secret?</h2>
+    <p class="accept-sub">Shown once, then deleted forever.</p>
   </div>
+
+  <RevealWarning {remainingSeconds} />
 
   {#if errorMessage}
     <p class="reveal-error-msg" role="alert">{errorMessage}</p>

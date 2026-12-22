@@ -325,15 +325,25 @@
     font-weight: 800;
   }
 
-  /* Centered pill nav matching reference */
+  /* Centered chrome-silver glass pill nav */
   .nav-pill {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 5px 8px;
+    padding: 5px 6px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: linear-gradient(
+      180deg,
+      rgba(220, 226, 236, 0.06) 0%,
+      rgba(16, 17, 20, 0.58) 100%
+    );
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(218, 224, 236, 0.22);
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 -1px 0 rgba(212, 218, 228, 0.06);
   }
 
   .nav-pill a {
@@ -343,20 +353,39 @@
     border-radius: 999px;
     font-size: 13.5px;
     font-weight: 500;
-    color: var(--text-muted);
+    color: rgba(214, 220, 230, 0.72);
     text-decoration: none;
-    transition: color 0.16s ease, background-color 0.16s ease;
+    transition:
+      color 0.2s ease,
+      background 0.2s ease,
+      box-shadow 0.2s ease;
     white-space: nowrap;
   }
 
   .nav-pill a:hover {
-    color: var(--text-primary);
-    background: rgba(255, 255, 255, 0.05);
+    color: #f6f8fb;
+    background: linear-gradient(
+      180deg,
+      rgba(240, 244, 250, 0.2) 0%,
+      rgba(192, 200, 214, 0.1) 100%
+    );
+    box-shadow:
+      0 0 14px rgba(218, 224, 236, 0.14),
+      inset 0 0 0 1px rgba(232, 238, 248, 0.26),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24);
   }
 
   .nav-pill a.is-active {
-    color: var(--text-primary);
-    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    background: linear-gradient(
+      180deg,
+      rgba(244, 247, 252, 0.26) 0%,
+      rgba(200, 208, 222, 0.14) 100%
+    );
+    box-shadow:
+      0 2px 12px rgba(218, 224, 236, 0.16),
+      inset 0 0 0 1px rgba(238, 242, 248, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
   }
 
   .nav-actions {
@@ -464,8 +493,10 @@
     padding: 0 20px;
     margin-bottom: 16px;
     border-radius: 999px;
-    background: var(--accent);
+    background: linear-gradient(180deg, #eceff4 0%, #cfd4dd 100%);
+    border: 1px solid rgba(255, 255, 255, 0.35);
     color: var(--accent-ink);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
     font-size: 15.5px;
     font-weight: 600;
     text-decoration: none;

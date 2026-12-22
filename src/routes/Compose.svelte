@@ -3,8 +3,16 @@
 </script>
 
 <div class="compose-page">
-  <div class="lp-col">
-    <h1 class="compose-title">New secret</h1>
-    <ComposeForm autofocus />
+  <div class="compose-glow" aria-hidden="true">
+    <span class="compose-glow-halo"></span>
+    <span class="compose-glow-core"></span>
+  </div>
+
+  <div class="compose-shell">
+    <h1 class="sr-only">New secret</h1>
+
+    <div class="compose-main">
+      <ComposeForm autofocus />
+    </div>
   </div>
 </div>

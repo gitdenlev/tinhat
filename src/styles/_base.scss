@@ -9,23 +9,28 @@
   padding: 0;
 }
 
-html,
-body {
-  height: 100%;
+html {
+  min-height: 100%;
   width: 100%;
   margin: 0;
   padding: 0;
+  overflow-x: clip;
+  background: #0b0a09;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
 body {
+  width: 100%;
+  margin: 0;
+  padding: 0;
   font-family: $font-sans;
   background: $bg-dark;
   color: $text-primary;
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: clip;
+  overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

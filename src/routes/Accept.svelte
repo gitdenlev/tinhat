@@ -93,7 +93,7 @@
 {#if isReady && !isExpired}
   <div class="page accept-page">
     <div class="right-panel">
-      <div class="accept-container">
+      <div class="accept-container" class:is-decrypted={isAccepted}>
         {#if isAccepted}
           <DecryptedSecret text={decryptedData.text} />
         {:else}

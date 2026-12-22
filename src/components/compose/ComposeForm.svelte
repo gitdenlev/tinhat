@@ -5,10 +5,6 @@
   import { useClipboard } from '../../composables/useClipboard.svelte.js';
   import { createSecret } from '../../lib/api.js';
   import { encryptSecretClient } from '../../lib/crypto.js';
-  import Clock from '@lucide/svelte/icons/clock';
-  import Timer from '@lucide/svelte/icons/timer';
-  import ChevronDown from '@lucide/svelte/icons/chevron-down';
-  import ArrowUp from '@lucide/svelte/icons/arrow-up';
   import LoaderCircle from '@lucide/svelte/icons/loader-circle';
   import Copy from '@lucide/svelte/icons/copy';
   import Check from '@lucide/svelte/icons/check';
@@ -16,16 +12,61 @@
   let { autofocus = false } = $props();
 
   const MAX_LENGTH = 10000;
-  const MIN_HEIGHT_DESKTOP = 160;
-  const MIN_HEIGHT_MOBILE = 136;
-  const MAX_HEIGHT = 380;
+  const MIN_HEIGHT_DESKTOP = 260;
+  const MIN_HEIGHT_MOBILE = 200;
+  const MAX_HEIGHT = 520;
 
   const LIFETIMES = [
-    { value: 300,   short: '5m',  label: '5 minutes',  icon: 'timer' },
-    { value: 900,   short: '15m', label: '15 minutes', icon: 'timer' },
-    { value: 3600,  short: '1h',  label: '1 hour',     icon: 'clock' },
-    { value: 21600, short: '6h',  label: '6 hours',    icon: 'clock' },
-    { value: 86400, short: '24h', label: '24 hours',   icon: 'clock' }
+    {
+      value: 300, short: '5m', label: '5 minutes', hint: 'Quickest burn',
+      trackBg: 'rgba(212, 218, 228, 0.025)',
+      trackBorder: 'rgba(212, 218, 228, 0.12)',
+      thumbBg: 'rgba(212, 218, 228, 0.08)',
+      thumbBorder: 'rgba(220, 226, 236, 0.24)',
+      thumbGlow: 'rgba(212, 218, 228, 0.08)',
+      textColor: '#aeb5c2',
+      hintColor: '#7c828f'
+    },
+    {
+      value: 900, short: '15m', label: '15 minutes', hint: 'Short window',
+      trackBg: 'rgba(216, 222, 232, 0.032)',
+      trackBorder: 'rgba(220, 226, 236, 0.16)',
+      thumbBg: 'rgba(220, 226, 236, 0.13)',
+      thumbBorder: 'rgba(228, 233, 242, 0.34)',
+      thumbGlow: 'rgba(224, 230, 240, 0.15)',
+      textColor: '#cbd1dc',
+      hintColor: '#9198a6'
+    },
+    {
+      value: 3600, short: '1h', label: '1 hour', hint: 'Balanced',
+      trackBg: 'rgba(222, 227, 236, 0.04)',
+      trackBorder: 'rgba(226, 231, 240, 0.22)',
+      thumbBg: 'rgba(228, 233, 242, 0.19)',
+      thumbBorder: 'rgba(236, 240, 248, 0.46)',
+      thumbGlow: 'rgba(232, 237, 246, 0.24)',
+      textColor: '#e2e6ee',
+      hintColor: '#a8afbd'
+    },
+    {
+      value: 21600, short: '6h', label: '6 hours', hint: 'Extended access',
+      trackBg: 'rgba(230, 235, 244, 0.05)',
+      trackBorder: 'rgba(236, 240, 248, 0.3)',
+      thumbBg: 'linear-gradient(180deg, rgba(242, 245, 250, 0.34) 0%, rgba(196, 203, 216, 0.2) 100%)',
+      thumbBorder: 'rgba(244, 247, 252, 0.64)',
+      thumbGlow: 'rgba(238, 242, 250, 0.34)',
+      textColor: '#f3f5f9',
+      hintColor: '#c2c8d4'
+    },
+    {
+      value: 86400, short: '24h', label: '24 hours', hint: 'Max duration',
+      trackBg: 'rgba(240, 244, 250, 0.065)',
+      trackBorder: 'rgba(246, 248, 252, 0.42)',
+      thumbBg: 'linear-gradient(180deg, rgba(252, 253, 255, 0.92) 0%, rgba(206, 213, 226, 0.85) 55%, rgba(164, 172, 188, 0.88) 100%)',
+      thumbBorder: 'rgba(255, 255, 255, 0.92)',
+      thumbGlow: 'rgba(244, 247, 252, 0.5)',
+      textColor: '#0e1013',
+      hintColor: '#dde2ec'
+    }
   ];
 
   const ENCRYPT_ANIM_MS = 1400;
@@ -35,7 +76,8 @@
 
   let text = $state('');
   let ttlIndex = $state(2); // default: 1 hour (3600s)
-  let ttlMenuOpen = $state(false);
+  let ttlDragging = $state(false);
+  let ttlDragPos = $state(2); // continuous index (0..4) while dragging
   /** idle → encrypting (brief skeleton sweep) → done (link shown) */
   let phase = $state('idle');
   let skeletonLines = $state([]);
@@ -47,11 +89,12 @@
 
   let textareaEl = $state(null);
   let copyBtnEl = $state(null);
-  let ttlWrapEl = $state(null);
+  let segTrackEl = $state(null);
   let runId = 0;
 
-  let currentTtl = $derived(LIFETIMES[ttlIndex] ?? LIFETIMES[1]);
+  let currentTtl = $derived(LIFETIMES[ttlIndex] ?? LIFETIMES[2]);
   let lifetime = $derived(currentTtl.value);
+  let activeSegPos = $derived(ttlDragging ? ttlDragPos : ttlIndex);
 
   let busy = $derived(phase === 'encrypting');
   let hasText = $derived(text.trim().length > 0);
@@ -86,26 +129,70 @@
     if (autofocus && textareaEl && phase === 'idle') textareaEl.focus();
   });
 
-  // Close TTL popover on outside click or Escape
-  $effect(() => {
-    if (!ttlMenuOpen) return;
-    const onPointerDown = (e) => {
-      if (ttlWrapEl && !ttlWrapEl.contains(e.target)) {
-        ttlMenuOpen = false;
-      }
-    };
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        ttlMenuOpen = false;
-      }
-    };
-    window.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  });
+  // Draggable segmented pill handlers
+  function getSegMetrics(clientX) {
+    if (!segTrackEl) return { pos: ttlIndex, snapped: ttlIndex };
+    const rect = segTrackEl.getBoundingClientRect();
+    const pad = 4;
+    const innerWidth = Math.max(1, rect.width - pad * 2);
+    const count = LIFETIMES.length;
+    const segW = innerWidth / count;
+    const relX = clientX - rect.left - pad;
+    const clamped = Math.max(0, Math.min(innerWidth - segW, relX - segW / 2));
+    const pos = clamped / segW;
+    const snapped = Math.max(0, Math.min(count - 1, Math.round(pos)));
+    return { pos, snapped };
+  }
+
+  function handleSegPointerDown(e) {
+    if (busy || !segTrackEl) return;
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    segTrackEl.setPointerCapture?.(e.pointerId);
+    ttlDragging = true;
+    const { pos, snapped } = getSegMetrics(e.clientX);
+    ttlDragPos = pos;
+    ttlIndex = snapped;
+  }
+
+  function handleSegPointerMove(e) {
+    if (!ttlDragging) return;
+    const { pos, snapped } = getSegMetrics(e.clientX);
+    ttlDragPos = pos;
+    if (snapped !== ttlIndex) {
+      ttlIndex = snapped;
+    }
+  }
+
+  function handleSegPointerUp(e) {
+    if (!ttlDragging) return;
+    try {
+      segTrackEl?.releasePointerCapture?.(e.pointerId);
+    } catch (_) {}
+    ttlDragging = false;
+    ttlDragPos = ttlIndex;
+  }
+
+  function handleSegKeydown(e) {
+    if (busy) return;
+    const max = LIFETIMES.length - 1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      ttlIndex = Math.min(max, ttlIndex + 1);
+      ttlDragPos = ttlIndex;
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      ttlIndex = Math.max(0, ttlIndex - 1);
+      ttlDragPos = ttlIndex;
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      ttlIndex = 0;
+      ttlDragPos = 0;
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      ttlIndex = max;
+      ttlDragPos = max;
+    }
+  }
 
   function nudge() {
     shake = true;
@@ -130,7 +217,7 @@
     event?.preventDefault();
     if (busy) return;
 
-    ttlMenuOpen = false;
+    ttlDragging = false;
     const trimmed = text.trim();
     if (!trimmed) {
       nudge();
@@ -201,7 +288,7 @@
           id="cf-secret"
           bind:this={textareaEl}
           class="cf-input"
-          placeholder="Wi-Fi password, API key, or private note…"
+          placeholder="Drop a secret you don't want living in chat history…"
           maxlength={MAX_LENGTH}
           spellcheck="false"
           autocomplete="off"
@@ -234,68 +321,48 @@
       <!-- Inside-textarea bottom toolbar -->
       <div class="cf-toolbar">
         <div class="cf-toolbar-left">
-          <!-- Retention popover trigger -->
-          <div class="cf-ttl-wrap" bind:this={ttlWrapEl}>
-            <button
-              type="button"
-              class="cf-ttl-trigger"
-              class:is-open={ttlMenuOpen}
-              disabled={busy}
-              aria-haspopup="dialog"
-              aria-expanded={ttlMenuOpen}
-              aria-controls="cf-ttl-popover"
-              onclick={() => { ttlMenuOpen = !ttlMenuOpen; }}
+          <!-- Draggable segmented pill lifetime selector (silver -> chrome progression) -->
+          <div
+            class="cf-seg-picker"
+            class:is-dragging={ttlDragging}
+            class:is-disabled={busy}
+            style={`--seg-pos: ${activeSegPos}; --seg-count: ${LIFETIMES.length}; --ttl-track-bg: ${currentTtl.trackBg}; --ttl-track-border: ${currentTtl.trackBorder}; --ttl-thumb-bg: ${currentTtl.thumbBg}; --ttl-thumb-border: ${currentTtl.thumbBorder}; --ttl-thumb-glow: ${currentTtl.thumbGlow}; --ttl-text: ${currentTtl.textColor}; --ttl-hint: ${currentTtl.hintColor};`}
+          >
+            <div
+              class="cf-seg-track"
+              bind:this={segTrackEl}
+              role="slider"
+              tabindex={busy ? -1 : 0}
+              aria-label="Link lifetime"
+              aria-valuemin={0}
+              aria-valuemax={LIFETIMES.length - 1}
+              aria-valuenow={ttlIndex}
+              aria-valuetext={`${currentTtl.label}, ${currentTtl.hint}`}
+              aria-disabled={busy}
+              onpointerdown={handleSegPointerDown}
+              onpointermove={handleSegPointerMove}
+              onpointerup={handleSegPointerUp}
+              onpointercancel={handleSegPointerUp}
+              onkeydown={handleSegKeydown}
             >
-              <Clock size={14} strokeWidth={2.1} class="cf-ttl-icon" aria-hidden="true" />
-              <span class="cf-ttl-prefix">Delete after</span>
-              <span class="cf-ttl-val">{currentTtl.label}</span>
-              <ChevronDown
-                size={14}
-                strokeWidth={2.2}
-                class="cf-ttl-chev {ttlMenuOpen ? 'is-open' : ''}"
-                aria-hidden="true"
-              />
-            </button>
+              <span class="cf-seg-thumb" aria-hidden="true"></span>
 
-            {#if ttlMenuOpen}
-              <div
-                id="cf-ttl-popover"
-                class="cf-ttl-popover"
-                role="listbox"
-                aria-label="Delete secret after"
-              >
-                <span class="cf-pop-caret" aria-hidden="true"></span>
+              {#each LIFETIMES as opt, idx}
+                <span
+                  class="cf-seg-item"
+                  class:is-active={ttlIndex === idx}
+                  aria-hidden="true"
+                >
+                  {opt.short}
+                </span>
+              {/each}
+            </div>
 
-                <div class="cf-pop-list">
-                  {#each LIFETIMES as opt, idx}
-                    {@const isSelected = ttlIndex === idx}
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      class="cf-pop-item"
-                      class:is-active={isSelected}
-                      onclick={() => {
-                        ttlIndex = idx;
-                        ttlMenuOpen = false;
-                      }}
-                    >
-                      <span class="cf-pop-item-left">
-                        {#if opt.icon === 'timer'}
-                          <Timer size={16} strokeWidth={1.85} class="cf-pop-item-icon" aria-hidden="true" />
-                        {:else}
-                          <Clock size={16} strokeWidth={1.85} class="cf-pop-item-icon" aria-hidden="true" />
-                        {/if}
-                        <span>{opt.label}</span>
-                      </span>
-                      {#if isSelected}
-                        <Check size={15} strokeWidth={2.3} class="cf-pop-check" aria-hidden="true" />
-                      {/if}
-                    </button>
-                  {/each}
-                </div>
-              </div>
-            {/if}
+            <div class="cf-seg-meta" aria-live="polite">
+              {#key ttlIndex}
+                <span class="cf-seg-hint">{currentTtl.hint}</span>
+              {/key}
+            </div>
           </div>
         </div>
 
@@ -311,10 +378,7 @@
               <LoaderCircle size={15} strokeWidth={2.4} class="spin-icon" aria-hidden="true" />
               <span>Encrypting…</span>
             {:else}
-              <span>Generate link</span>
-              <span class="cf-submit-arrow" aria-hidden="true">
-                <ArrowUp size={15} strokeWidth={2.4} />
-              </span>
+              <span>Secure link</span>
             {/if}
           </button>
         </div>
@@ -328,15 +392,12 @@
 {:else}
   <div class="cf cf-result" role="region" aria-labelledby="cf-result-title">
     <div class="cf-result-card">
-      <div class="cf-result-head">
-        <div class="cf-result-titles">
-          <p class="cf-result-title" id="cf-result-title">Your one-time link</p>
-          <p class="cf-sub">Shown once. Expires in {currentTtl.label} or immediately after opening.</p>
-        </div>
-      </div>
+      <h2 class="cf-result-title" id="cf-result-title">
+        One <span class="cf-title-chrome">link</span>, one view — gone in {currentTtl.label}.
+      </h2>
 
       <div class="cf-link-row" class:is-copied={clipboard.copied}>
-        <p class="cf-link">
+        <p class="cf-link" title={url}>
           <span class="cf-link-base">{urlParts.base}</span><span class="cf-link-key">{urlParts.key}</span>
         </p>
 
@@ -349,13 +410,14 @@
           aria-live="polite"
           aria-label={clipboard.copied ? 'Copied to clipboard' : 'Copy link'}
         >
-          {#if clipboard.copied}
+          <span class="cf-copy-state cf-copy-state--default" aria-hidden={clipboard.copied}>
+            <Copy size={14} strokeWidth={2.1} aria-hidden="true" />
+            <span>Copy link</span>
+          </span>
+          <span class="cf-copy-state cf-copy-state--copied" aria-hidden={!clipboard.copied}>
             <Check size={14} strokeWidth={2.4} aria-hidden="true" />
             <span>Copied</span>
-          {:else}
-            <Copy size={14} strokeWidth={2.1} aria-hidden="true" />
-            <span>Copy</span>
-          {/if}
+          </span>
         </button>
       </div>
     </div>

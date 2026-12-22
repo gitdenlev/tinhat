@@ -2,37 +2,171 @@
 @use "mixins" as *;
 @use "compose/modal";
 
+@keyframes compose-glow-breathe {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translateX(-50%) scale(1, 1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.08, 1.14);
+  }
+}
+
+@keyframes compose-glow-core-drift {
+  0%, 100% {
+    opacity: 0.62;
+    transform: translate(-50%, 6px) scale(0.96, 1);
+  }
+  50% {
+    opacity: 0.96;
+    transform: translate(-50%, -14px) scale(1.1, 1.16);
+  }
+}
+
 .compose-page {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   flex: 1;
-  margin-top: -73px;
-  padding: calc(73px + clamp(44px, 8vh, 80px)) 0 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-top: calc(-73px - env(safe-area-inset-top, 0px));
+  padding:
+    calc(73px + env(safe-area-inset-top, 0px) + clamp(28px, 5vh, 52px))
+    max(24px, env(safe-area-inset-right, 0px))
+    calc(clamp(56px, 8vh, 88px) + env(safe-area-inset-bottom, 0px))
+    max(24px, env(safe-area-inset-left, 0px));
+  box-sizing: border-box;
   background:
-    radial-gradient(ellipse 68% 44% at 14% 0%, rgba(var(--accent-rgb), 0.11) 0%, transparent 65%),
-    radial-gradient(ellipse 55% 42% at 92% 38%, rgba(var(--accent-rgb), 0.06) 0%, transparent 65%),
+    radial-gradient(ellipse 68% 44% at 14% 0%, rgba(var(--accent-rgb), 0.09) 0%, transparent 65%),
     #0b0a09;
 
-  .compose-title {
-    font-family: $font-heading;
-    font-size: clamp(28px, 4.2vw, 38px);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    color: $text-primary;
-    margin: 0 0 22px;
+  // ── Ethereal Bottom-Up Glow Shining into the Composer ───────────
+  .compose-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .compose-glow-halo {
+    position: absolute;
+    left: 50%;
+    bottom: -24%;
+    width: min(1240px, 130vw);
+    height: clamp(420px, 68vh, 680px);
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse 52% 58% at 50% 82%,
+      rgba(244, 247, 255, 0.24) 0%,
+      rgba(218, 224, 238, 0.14) 28%,
+      rgba(182, 190, 210, 0.06) 54%,
+      transparent 78%
+    );
+    filter: blur(42px);
+    animation: compose-glow-breathe 8s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  .compose-glow-core {
+    position: absolute;
+    left: 50%;
+    bottom: -14%;
+    width: min(760px, 95vw);
+    height: clamp(280px, 48vh, 480px);
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse 50% 62% at 50% 88%,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(232, 237, 248, 0.18) 32%,
+      rgba(200, 208, 224, 0.05) 60%,
+      transparent 82%
+    );
+    filter: blur(34px);
+    animation: compose-glow-core-drift 6.2s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  .compose-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .compose-main {
+    width: 100%;
+    min-width: 0;
+
+    .cf-composer {
+      background: rgba(18, 18, 20, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 24px 72px rgba(0, 0, 0, 0.52),
+        0 18px 64px -18px rgba(232, 238, 252, 0.24),
+        inset 0 -1px 0 rgba(244, 247, 255, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .cf-result-card {
+      background: rgba(18, 18, 20, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 24px 72px rgba(0, 0, 0, 0.52),
+        0 18px 64px -18px rgba(232, 238, 252, 0.22),
+        inset 0 -1px 0 rgba(244, 247, 255, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
   }
 
   @media (max-width: 1024px) {
-    margin-top: -65px;
-    padding-top: calc(65px + 36px);
+    margin-top: calc(-65px - env(safe-area-inset-top, 0px));
+    padding-top: calc(65px + env(safe-area-inset-top, 0px) + 32px);
+  }
+
+  @media (max-width: 680px) {
+    justify-content: flex-start;
+
+    .compose-glow-halo {
+      filter: blur(28px);
+      bottom: -18%;
+    }
+
+    .compose-glow-core {
+      filter: blur(22px);
+      bottom: -10%;
+    }
+  }
+
+  @media (max-height: 620px) {
+    justify-content: flex-start;
   }
 
   @media (max-width: 480px) {
-    margin-top: -59px;
-    padding: calc(59px + 24px) 0 calc(56px + env(safe-area-inset-bottom, 0px));
+    margin-top: calc(-59px - env(safe-area-inset-top, 0px));
+    padding:
+      calc(59px + env(safe-area-inset-top, 0px) + 20px)
+      max(14px, env(safe-area-inset-right, 0px))
+      calc(44px + env(safe-area-inset-bottom, 0px))
+      max(14px, env(safe-area-inset-left, 0px));
 
-    .compose-title {
-      margin-bottom: 16px;
+    .cf-composer,
+    .cf-result-card {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .compose-glow-halo,
+    .compose-glow-core {
+      animation: none;
     }
   }
 }
