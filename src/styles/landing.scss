@@ -292,220 +292,526 @@ $bp-compact: 640px;
   }
 }
 
-// ── Feature Grid ──────────────────────────────────────────────────
-.lp-feature-grid {
+// ── Apple-Style Bento Grid ────────────────────────────────────────
+.lp-bento-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 16px;
 
-  @media (max-width: 720px) {
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media (max-width: $bp-compact) {
     grid-template-columns: 1fr;
     gap: 12px;
   }
 }
 
-.lp-feature-card {
+.lp-bento-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 290px;
+  padding: 26px 28px 28px;
+  border-radius: 24px;
   overflow: hidden;
-  padding: 36px 26px 26px 30px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  background:
+    radial-gradient(ellipse 85% 60% at 50% 0%, rgba(255, 255, 255, 0.045) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.014) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 50px rgba(0, 0, 0, 0.28);
+  font-family: $font-sans;
 
-  &:hover {
-    background: rgba(255, 255, 255, 0.035);
-    border-color: rgba(var(--accent-rgb), 0.28);
+  @media (max-width: $bp-compact) {
+    min-height: 0;
+    gap: 20px;
+    padding: 20px 20px 22px;
+    border-radius: 20px;
+  }
+}
 
-    .lp-feature-bg-icon {
-      opacity: 0.52;
-    }
+.lp-bento-card--wide {
+  grid-column: span 7;
+
+  @media (max-width: 900px) {
+    grid-column: span 2;
   }
 
   @media (max-width: $bp-compact) {
-    padding: 30px 20px 22px 24px;
-    border-radius: 16px;
+    grid-column: span 1;
   }
 }
 
-.lp-feature-bg-icon {
-  position: absolute;
-  top: 16px;
-  left: 18px;
-  width: 52px;
-  height: 52px;
-  color: $accent;
-  opacity: 0.36;
-  pointer-events: none;
-  z-index: 0;
-  transition: opacity 0.35s ease;
+.lp-bento-card--narrow {
+  grid-column: span 5;
 
-  svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-
-  @media (max-width: $bp-compact) {
-    width: 46px;
-    height: 46px;
-    top: 14px;
-    left: 14px;
+  @media (max-width: 900px) {
+    grid-column: span 1;
   }
 }
 
-.lp-ico-lock-shackle {
-  transform-box: fill-box;
-  transform-origin: 85% 100%;
-}
-
-.lp-ico-lock-body {
-  transform-box: fill-box;
-  transform-origin: 50% 60%;
-}
-
-.lp-ico-key {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.lp-ico-flame {
-  transform-box: fill-box;
-  transform-origin: 50% 90%;
-}
-
-.lp-ico-user-head {
-  transform-box: fill-box;
-  transform-origin: 50% 65%;
-}
-
-.lp-ico-user-body {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-
-.lp-feature-card--lock.is-animating {
-  .lp-ico-lock-shackle {
-    animation: lpLockShackle 1.05s cubic-bezier(0.45, 0, 0.25, 1) forwards;
-  }
-  .lp-ico-lock-body {
-    animation: lpLockBody 1.05s cubic-bezier(0.45, 0, 0.25, 1) forwards;
-  }
-}
-
-.lp-feature-card--key.is-animating .lp-ico-key {
-  animation: lpKeyTurn 1.3s cubic-bezier(0.45, 0, 0.2, 1) forwards;
-}
-
-.lp-feature-card--flame.is-animating .lp-ico-flame {
-  animation: lpFlameFlicker 1.35s ease-in-out forwards;
-}
-
-.lp-feature-card--user.is-animating {
-  .lp-ico-user-head {
-    animation: lpUserShake 1.15s ease-in-out forwards;
-  }
-  .lp-ico-user-body {
-    animation: lpUserBodySway 1.15s ease-in-out forwards;
-  }
-}
-
-@keyframes lpLockShackle {
-  0%   { transform: translateY(0) rotate(0deg); }
-  20%  { transform: translateY(-1.8px) rotate(-6deg); }
-  40%  { transform: translateY(-2.8px) rotate(-11deg); }
-  62%  { transform: translateY(0.7px) rotate(1deg); }
-  80%  { transform: translateY(-0.3px) rotate(0deg); }
-  100% { transform: translateY(0) rotate(0deg); }
-}
-
-@keyframes lpLockBody {
-  0%, 42% { transform: translateY(0) scale(1, 1); }
-  62%     { transform: translateY(1.3px) scale(1.035, 0.96); }
-  80%     { transform: translateY(-0.3px) scale(0.99, 1.01); }
-  100%    { transform: translateY(0) scale(1, 1); }
-}
-
-@keyframes lpKeyTurn {
-  0%   { transform: perspective(240px) rotate3d(1, -1, 0, 0deg); }
-  14%  { transform: perspective(240px) rotate3d(1, -1, 0, -20deg); }
-  54%  { transform: perspective(240px) rotate3d(1, -1, 0, 192deg); }
-  66%  { transform: perspective(240px) rotate3d(1, -1, 0, 178deg); }
-  90%  { transform: perspective(240px) rotate3d(1, -1, 0, 368deg); }
-  100% { transform: perspective(240px) rotate3d(1, -1, 0, 360deg); }
-}
-
-@keyframes lpFlameFlicker {
-  0%   { transform: scale(1, 1) skewX(0deg) rotate(0deg); }
-  18%  { transform: scale(1.04, 1.07) skewX(-3.5deg) rotate(-2deg); }
-  40%  { transform: scale(0.97, 1.11) skewX(4deg) rotate(2.5deg); }
-  62%  { transform: scale(1.05, 1.05) skewX(-3deg) rotate(-1.8deg); }
-  82%  { transform: scale(0.99, 1.02) skewX(1.5deg) rotate(0.8deg); }
-  100% { transform: scale(1, 1) skewX(0deg) rotate(0deg); }
-}
-
-@keyframes lpUserShake {
-  0%   { transform: translateX(0) rotate(0deg); }
-  16%  { transform: translateX(-1.9px) rotate(-7.5deg); }
-  36%  { transform: translateX(2px) rotate(7.5deg); }
-  56%  { transform: translateX(-1.5px) rotate(-5.5deg); }
-  74%  { transform: translateX(1px) rotate(3.5deg); }
-  88%  { transform: translateX(-0.4px) rotate(-1.2deg); }
-  100% { transform: translateX(0) rotate(0deg); }
-}
-
-@keyframes lpUserBodySway {
-  0%, 100% { transform: rotate(0deg); }
-  20%      { transform: rotate(1.6deg); }
-  44%      { transform: rotate(-1.6deg); }
-  68%      { transform: rotate(0.9deg); }
-  86%      { transform: rotate(-0.4deg); }
-}
-
-.lp-feature-content {
+.lp-bento-visual {
   position: relative;
   z-index: 1;
-  text-shadow: 0 1px 10px rgba(11, 10, 9, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 132px;
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(8, 8, 9, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  @media (max-width: $bp-compact) {
+    min-height: 112px;
+    padding: 16px 14px;
+    border-radius: 14px;
+  }
 }
 
-.lp-feature-title {
+.lp-bento-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.lp-bento-title {
   margin: 0 0 8px;
   font-family: $font-heading;
-  font-size: 19px;
-  font-weight: 700;
+  font-size: 21px;
+  font-weight: 680;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
   color: $text-primary;
-  letter-spacing: -0.015em;
+
+  @media (max-width: $bp-compact) {
+    font-size: 19px;
+  }
 }
 
-.lp-feature-desc {
+.lp-bento-desc {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.55;
-  color: #b5b2a6;
+  font-size: 14.5px;
+  line-height: 1.56;
+  color: #ada99e;
+  max-width: 52ch;
+
+  code {
+    font-family: $font-sans;
+    font-size: 0.94em;
+    font-weight: 600;
+    color: #e9ecf2;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
 }
 
-// ── FAQ Accordion ─────────────────────────────────────────────────
-.lp-faq-wrap {
+.bv-mono {
+  font-family: $font-sans;
+  letter-spacing: -0.005em;
+}
+
+// ── Visual 1: Encryption Pipeline ─────────────────────────────────
+.bv-crypto-flow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+
+  @media (max-width: 560px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+}
+
+.bv-crypto-node {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.bv-crypto-node--cipher {
+  background: rgba(var(--accent-rgb), 0.05);
+  border-color: rgba(var(--accent-rgb), 0.16);
+}
+
+.bv-node-label {
+  font-size: 11px;
+  font-weight: 550;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $text-dim;
+}
+
+.bv-plain-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 19px;
+}
+
+.bv-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(243, 239, 231, 0.65);
+}
+
+.bv-cipher-text {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #e4e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bv-crypto-bridge {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0;
+
+  @media (max-width: 560px) {
+    justify-content: center;
+  }
+}
+
+.bv-bridge-line {
+  width: 18px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(var(--accent-rgb), 0.4), rgba(255, 255, 255, 0.08));
+
+  @media (max-width: 560px) {
+    width: 24px;
+  }
+}
+
+.bv-bridge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(236, 239, 244, 0.16) 0%, rgba(190, 198, 212, 0.08) 100%);
+  border: 1px solid rgba(var(--accent-rgb), 0.34);
+  color: #eef1f6;
+  font-family: $font-sans;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+// ── Visual 2: Burn-on-Read & TTL Strip ────────────────────────────
+.bv-burn-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
   width: 100%;
 }
 
-.lp-faq-list {
+.bv-ttl-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.bv-ttl-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 550;
+  color: rgba(255, 255, 255, 0.38);
+
+  &.is-active {
+    background: linear-gradient(180deg, rgba(242, 245, 250, 0.22) 0%, rgba(196, 203, 216, 0.12) 100%);
+    border: 1px solid rgba(236, 240, 248, 0.38);
+    color: #f3f5f9;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+}
+
+.bv-burn-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+  font-weight: 500;
+  color: #d7dbe3;
+  white-space: nowrap;
+}
+
+// ── Visual 3: Minimal Privacy Switches (All Off) ──────────────────
+.bv-privacy-panel {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  max-width: 820px;
+  width: 100%;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  overflow: hidden;
+}
+
+.bv-privacy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+
+  & + & {
+    border-top: 1px solid rgba(255, 255, 255, 0.055);
+  }
+}
+
+.bv-privacy-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #c8c4bc;
+}
+
+.bv-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 34px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 999px;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.bv-switch-knob {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+// ── Visual 4: URL Fragment Key Anatomy ────────────────────────────
+.bv-url-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.bv-url-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 7px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.028);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
+  overflow: hidden;
+
+  @media (max-width: 520px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+}
+
+.bv-url-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.bv-url-seg--server {
+  flex: 1.35;
+  color: #9c978d;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.bv-url-hash {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  flex-shrink: 0;
+  font-family: $font-sans;
+  font-size: 14px;
+  font-weight: 700;
+  color: #f3f5f9;
+
+  @media (max-width: 520px) {
+    display: none;
+  }
+}
+
+.bv-url-seg--key {
+  flex: 1;
+  color: #f5f7fb;
+  font-weight: 600;
+  background: linear-gradient(180deg, rgba(236, 239, 244, 0.14) 0%, rgba(188, 196, 210, 0.07) 100%);
+  border: 1px solid rgba(var(--accent-rgb), 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.bv-url-captions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 500;
+
+  @media (max-width: 520px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+.bv-url-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bv-url-cap--server {
+  color: #8f8a80;
+}
+
+.bv-url-cap--key {
+  color: $success;
+}
+
+// ── FAQ Two-Column Apple-Style Surface ────────────────────────────
+.lp-faq-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(32px, 5vw, 72px);
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+.lp-faq-aside {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  .lp-section-title {
+    font-size: clamp(24px, 3.2vw, 34px);
+  }
+
+  .lp-section-sub {
+    font-size: 15px;
+    line-height: 1.56;
+    color: #a9a499;
+  }
+
+  @media (max-width: 860px) {
+    position: static;
+    max-width: 560px;
+  }
+}
+
+.lp-faq-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 550;
+  color: $text-primary;
+  text-decoration: none;
+  opacity: 0.85;
+  transition: opacity 0.16s ease;
+
+  &:hover {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+}
+
+.lp-faq-card {
+  width: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 85% 45% at 50% 0%, rgba(255, 255, 255, 0.04) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.014) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 50px rgba(0, 0, 0, 0.26);
+
+  @media (max-width: $bp-compact) {
+    border-radius: 20px;
+  }
 }
 
 .lp-faq-item {
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  transition: background-color 0.2s ease;
+
+  & + & {
+    border-top: 1px solid rgba(255, 255, 255, 0.065);
+  }
 
   &.is-open {
-    background: rgba(255, 255, 255, 0.03);
-    border-color: rgba(var(--accent-rgb), 0.35);
+    background: rgba(255, 255, 255, 0.018);
   }
 }
 
@@ -513,28 +819,28 @@ $bp-compact: 640px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 20px;
   width: 100%;
-  min-height: 58px;
-  padding: 16px 20px;
+  padding: 22px 26px;
   border: none;
   background: transparent;
   color: $text-primary;
   font-family: $font-sans;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
   text-align: left;
   cursor: pointer;
 
   &:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
-    border-radius: 16px;
   }
 
   @media (max-width: $bp-compact) {
     font-size: 15px;
-    padding: 14px 16px;
+    padding: 18px 20px;
   }
 }
 
@@ -542,35 +848,58 @@ $bp-compact: 640px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: $accent;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.03);
+  color: $text-muted-alt;
   flex-shrink: 0;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 
   .lp-faq-v {
-    transition: transform 0.18s ease, opacity 0.18s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease;
     transform-origin: center;
   }
 }
 
-.lp-faq-item.is-open .lp-faq-plus .lp-faq-v {
-  transform: scaleY(0);
-  opacity: 0;
+.lp-faq-item.is-open .lp-faq-plus {
+  border-color: rgba(var(--accent-rgb), 0.26);
+  background: rgba(var(--accent-rgb), 0.08);
+  color: $text-primary;
+
+  .lp-faq-v {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+.lp-faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lp-faq-item.is-open .lp-faq-panel {
+  grid-template-rows: 1fr;
 }
 
 .lp-faq-a {
-  padding: 0 20px 18px;
+  overflow: hidden;
 
   p {
     margin: 0;
-    font-size: 15px;
-    line-height: 1.6;
-    color: #b5b2a6;
+    padding: 0 26px 22px;
+    max-width: 62ch;
+    font-size: 14.5px;
+    line-height: 1.62;
+    color: #ada99e;
   }
 
   @media (max-width: $bp-compact) {
-    padding: 0 16px 16px;
-
     p {
-      font-size: 14.5px;
+      padding: 0 20px 18px;
+      font-size: 14px;
     }
   }
 }
@@ -734,15 +1063,10 @@ $bp-compact: 640px;
 
 @media (prefers-reduced-motion: reduce) {
   .lp-btn,
-  .lp-feature-card,
-  .lp-feature-bg-icon,
-  .lp-ico-lock-shackle,
-  .lp-ico-lock-body,
-  .lp-ico-key,
-  .lp-ico-flame,
-  .lp-ico-user-head,
-  .lp-ico-user-body,
+  .lp-faq-more,
   .lp-faq-item,
+  .lp-faq-panel,
+  .lp-faq-plus,
   .lp-faq-plus .lp-faq-v {
     transition: none;
     animation: none;
