@@ -9,6 +9,10 @@
   let secretId = $derived(router.searchParams.get('s') || '');
   let secretKey = $derived((router.hash || window.location.hash || '').replace(/^#/, ''));
   let requiresKey = $state(false);
+  let passwordProtected = $state(false);
+  let totalLifetime = $state(3600);
+  let password = $state('');
+  let fetchedRaw = $state(null);
   let isReady = $state(false);
   let isExpired = $state(false);
   let isDecrypting = $state(false);
@@ -23,7 +27,7 @@
   }
 
   const countdown = useCountdown({
-    active: () => !isAccepted && !isExpired,
+    active: () => !isAccepted && !isExpired && !fetchedRaw,
     onExpire: redirectTo404
   });
 
@@ -40,6 +44,8 @@
       const data = await getSecret(id);
       if (data && typeof data.timeout_seconds === 'number') {
         requiresKey = Boolean(data.encrypted);
+        passwordProtected = Boolean(data.password_protected);
+        totalLifetime = typeof data.lifetime === 'number' && data.lifetime > 0 ? data.lifetime : 3600;
         countdown.seconds = data.timeout_seconds;
         if (countdown.seconds <= 0) {
           redirectTo404();
@@ -65,15 +71,22 @@
       return;
     }
     if (requiresKey && !hasValidDecryptionKey(secretKey)) {
-      errorMessage = 'Decryption key is missing or incomplete in the URL. Please open the full secret link.';
+      errorMessage = 'The unlock key is missing from this link. Please make sure you opened the full link.';
+      return;
+    }
+    if (passwordProtected && !password.trim()) {
+      errorMessage = 'Please enter the password to open this secret.';
       return;
     }
     isDecrypting = true;
     errorMessage = '';
     try {
-      const raw = await acceptSecret(secretId);
-      const plaintext = await decryptSecretClient(raw.text, secretKey);
+      const raw = fetchedRaw || (await acceptSecret(secretId));
+      fetchedRaw = raw;
+      const plaintext = await decryptSecretClient(raw.text, secretKey, password.trim());
       decryptedData = { ...raw, text: plaintext };
+      fetchedRaw = null;
+      password = '';
       if (window.location.hash) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
       }
@@ -99,6 +112,9 @@
         {:else}
           <RevealPrompt
             remainingSeconds={countdown.seconds}
+            {totalLifetime}
+            {passwordProtected}
+            bind:password
             {isDecrypting}
             {errorMessage}
             onreveal={handleAccept}

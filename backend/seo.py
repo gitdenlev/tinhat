@@ -8,11 +8,11 @@ from typing import Dict, Optional
 from fastapi import Request
 
 SITE_NAME = "Tinhat"
-OG_IMAGE_PATH = "/og-image.png"
+OG_IMAGE_PATH = "/og-image.png?v=2"
 OG_IMAGE_ALT = "Tinhat — A secret that deletes itself"
 
 DEFAULT_DESCRIPTION = (
-    "Send passwords, API keys and private notes through a one-time link. "
+    "Send passwords, Wi-Fi codes and private notes through a one-time link. "
     "Encrypted in your browser and deleted after the first view or when the timer runs out."
 )
 
@@ -37,7 +37,7 @@ ROUTES: Dict[str, Dict] = {
         "title": "Privacy Policy — Tinhat",
         "description": (
             "Tinhat needs no email, password or registration. Secrets are encrypted in "
-            "your browser and purged after one view or when they expire."
+            "your browser and deleted after one view or when they expire."
         ),
         "canonical": "/privacy",
         "index": True,
@@ -60,7 +60,7 @@ ROUTES: Dict[str, Dict] = {
         "index": False,
     },
     "/link-not-found": {
-        "title": "This secret has burned — Tinhat",
+        "title": "This secret is gone — Tinhat",
         "description": "This link has expired or was already opened.",
         "canonical": None,
         "index": False,
@@ -143,9 +143,9 @@ def _json_ld(site_url: str) -> str:
                 "isAccessibleForFree": True,
                 "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
                 "featureList": [
-                    "One-time links that burn on first view",
+                    "One-time links that delete after the first view",
                     "Auto-delete timer from 5 minutes to 24 hours",
-                    "Client-side AES-256-GCM encryption",
+                    "Encrypted right in your browser",
                     "No accounts or registration",
                 ],
             },

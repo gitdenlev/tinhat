@@ -1,6 +1,7 @@
 <script>
   import { tick } from 'svelte';
   import QuotaModal from './QuotaModal.svelte';
+  import SettingsDrawer from './SettingsDrawer.svelte';
   import { useQuota } from '../../composables/useQuota.svelte.js';
   import { useClipboard } from '../../composables/useClipboard.svelte.js';
   import { createSecret } from '../../lib/api.js';
@@ -8,65 +9,24 @@
   import LoaderCircle from '@lucide/svelte/icons/loader-circle';
   import Copy from '@lucide/svelte/icons/copy';
   import Check from '@lucide/svelte/icons/check';
+  import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
+  import X from '@lucide/svelte/icons/x';
+  import Lock from '@lucide/svelte/icons/lock';
 
   let { autofocus = false } = $props();
 
   const MAX_LENGTH = 10000;
-  const MIN_HEIGHT_DESKTOP = 260;
-  const MIN_HEIGHT_MOBILE = 200;
-  const MAX_HEIGHT = 520;
+  const MIN_PASSWORD_LENGTH = 8;
+  const MIN_HEIGHT_DESKTOP = 340;
+  const MIN_HEIGHT_MOBILE = 260;
+  const MAX_HEIGHT = 600;
 
   const LIFETIMES = [
-    {
-      value: 300, short: '5m', label: '5 minutes', hint: 'Quickest burn',
-      trackBg: 'rgba(212, 218, 228, 0.025)',
-      trackBorder: 'rgba(212, 218, 228, 0.12)',
-      thumbBg: 'rgba(212, 218, 228, 0.08)',
-      thumbBorder: 'rgba(220, 226, 236, 0.24)',
-      thumbGlow: 'rgba(212, 218, 228, 0.08)',
-      textColor: '#aeb5c2',
-      hintColor: '#7c828f'
-    },
-    {
-      value: 900, short: '15m', label: '15 minutes', hint: 'Short window',
-      trackBg: 'rgba(216, 222, 232, 0.032)',
-      trackBorder: 'rgba(220, 226, 236, 0.16)',
-      thumbBg: 'rgba(220, 226, 236, 0.13)',
-      thumbBorder: 'rgba(228, 233, 242, 0.34)',
-      thumbGlow: 'rgba(224, 230, 240, 0.15)',
-      textColor: '#cbd1dc',
-      hintColor: '#9198a6'
-    },
-    {
-      value: 3600, short: '1h', label: '1 hour', hint: 'Balanced',
-      trackBg: 'rgba(222, 227, 236, 0.04)',
-      trackBorder: 'rgba(226, 231, 240, 0.22)',
-      thumbBg: 'rgba(228, 233, 242, 0.19)',
-      thumbBorder: 'rgba(236, 240, 248, 0.46)',
-      thumbGlow: 'rgba(232, 237, 246, 0.24)',
-      textColor: '#e2e6ee',
-      hintColor: '#a8afbd'
-    },
-    {
-      value: 21600, short: '6h', label: '6 hours', hint: 'Extended access',
-      trackBg: 'rgba(230, 235, 244, 0.05)',
-      trackBorder: 'rgba(236, 240, 248, 0.3)',
-      thumbBg: 'linear-gradient(180deg, rgba(242, 245, 250, 0.34) 0%, rgba(196, 203, 216, 0.2) 100%)',
-      thumbBorder: 'rgba(244, 247, 252, 0.64)',
-      thumbGlow: 'rgba(238, 242, 250, 0.34)',
-      textColor: '#f3f5f9',
-      hintColor: '#c2c8d4'
-    },
-    {
-      value: 86400, short: '24h', label: '24 hours', hint: 'Max duration',
-      trackBg: 'rgba(240, 244, 250, 0.065)',
-      trackBorder: 'rgba(246, 248, 252, 0.42)',
-      thumbBg: 'linear-gradient(180deg, rgba(252, 253, 255, 0.92) 0%, rgba(206, 213, 226, 0.85) 55%, rgba(164, 172, 188, 0.88) 100%)',
-      thumbBorder: 'rgba(255, 255, 255, 0.92)',
-      thumbGlow: 'rgba(244, 247, 252, 0.5)',
-      textColor: '#0e1013',
-      hintColor: '#dde2ec'
-    }
+    { value: 300, short: '5m', menuLabel: '5 min', label: '5 minutes' },
+    { value: 900, short: '15m', menuLabel: '15 min', label: '15 minutes' },
+    { value: 3600, short: '1h', menuLabel: '1 hr', label: '1 hour' },
+    { value: 21600, short: '6h', menuLabel: '6 hrs', label: '6 hours' },
+    { value: 86400, short: '24h', menuLabel: '24 hrs', label: '24 hours' }
   ];
 
   const ENCRYPT_ANIM_MS = 1400;
@@ -76,8 +36,9 @@
 
   let text = $state('');
   let ttlIndex = $state(2); // default: 1 hour (3600s)
-  let ttlDragging = $state(false);
-  let ttlDragPos = $state(2); // continuous index (0..4) while dragging
+  let password = $state('');
+  let settingsOpen = $state(false);
+  let createdWithPassword = $state(false);
   /** idle → encrypting (brief skeleton sweep) → done (link shown) */
   let phase = $state('idle');
   let skeletonLines = $state([]);
@@ -89,12 +50,16 @@
 
   let textareaEl = $state(null);
   let copyBtnEl = $state(null);
-  let segTrackEl = $state(null);
   let runId = 0;
 
   let currentTtl = $derived(LIFETIMES[ttlIndex] ?? LIFETIMES[2]);
   let lifetime = $derived(currentTtl.value);
-  let activeSegPos = $derived(ttlDragging ? ttlDragPos : ttlIndex);
+  let activePassword = $derived(password.trim());
+  let passwordTooShort = $derived(
+    activePassword.length > 0 && activePassword.length < MIN_PASSWORD_LENGTH
+  );
+  let hasPassword = $derived(activePassword.length >= MIN_PASSWORD_LENGTH);
+  let passwordError = $state(false);
 
   let busy = $derived(phase === 'encrypting');
   let hasText = $derived(text.trim().length > 0);
@@ -107,16 +72,18 @@
     typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  function minHeight() {
-    return typeof window !== 'undefined' && window.innerWidth <= 640
-      ? MIN_HEIGHT_MOBILE
-      : MIN_HEIGHT_DESKTOP;
+  function isMobileViewport() {
+    return typeof window !== 'undefined' && window.innerWidth <= 640;
   }
 
   function autoResize() {
     if (!textareaEl || busy) return;
+    if (isMobileViewport()) {
+      textareaEl.style.height = '';
+      return;
+    }
     textareaEl.style.height = 'auto';
-    const next = Math.min(Math.max(textareaEl.scrollHeight, minHeight()), MAX_HEIGHT);
+    const next = Math.min(Math.max(textareaEl.scrollHeight, MIN_HEIGHT_DESKTOP), MAX_HEIGHT);
     textareaEl.style.height = `${next}px`;
   }
 
@@ -129,70 +96,12 @@
     if (autofocus && textareaEl && phase === 'idle') textareaEl.focus();
   });
 
-  // Draggable segmented pill handlers
-  function getSegMetrics(clientX) {
-    if (!segTrackEl) return { pos: ttlIndex, snapped: ttlIndex };
-    const rect = segTrackEl.getBoundingClientRect();
-    const pad = 4;
-    const innerWidth = Math.max(1, rect.width - pad * 2);
-    const count = LIFETIMES.length;
-    const segW = innerWidth / count;
-    const relX = clientX - rect.left - pad;
-    const clamped = Math.max(0, Math.min(innerWidth - segW, relX - segW / 2));
-    const pos = clamped / segW;
-    const snapped = Math.max(0, Math.min(count - 1, Math.round(pos)));
-    return { pos, snapped };
-  }
-
-  function handleSegPointerDown(e) {
-    if (busy || !segTrackEl) return;
-    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-    segTrackEl.setPointerCapture?.(e.pointerId);
-    ttlDragging = true;
-    const { pos, snapped } = getSegMetrics(e.clientX);
-    ttlDragPos = pos;
-    ttlIndex = snapped;
-  }
-
-  function handleSegPointerMove(e) {
-    if (!ttlDragging) return;
-    const { pos, snapped } = getSegMetrics(e.clientX);
-    ttlDragPos = pos;
-    if (snapped !== ttlIndex) {
-      ttlIndex = snapped;
+  $effect(() => {
+    if (!passwordTooShort && passwordError) {
+      passwordError = false;
+      if (errorMessage.includes('characters')) errorMessage = '';
     }
-  }
-
-  function handleSegPointerUp(e) {
-    if (!ttlDragging) return;
-    try {
-      segTrackEl?.releasePointerCapture?.(e.pointerId);
-    } catch (_) {}
-    ttlDragging = false;
-    ttlDragPos = ttlIndex;
-  }
-
-  function handleSegKeydown(e) {
-    if (busy) return;
-    const max = LIFETIMES.length - 1;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      ttlIndex = Math.min(max, ttlIndex + 1);
-      ttlDragPos = ttlIndex;
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      ttlIndex = Math.max(0, ttlIndex - 1);
-      ttlDragPos = ttlIndex;
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      ttlIndex = 0;
-      ttlDragPos = 0;
-    } else if (e.key === 'End') {
-      e.preventDefault();
-      ttlIndex = max;
-      ttlDragPos = max;
-    }
-  }
+  });
 
   function nudge() {
     shake = true;
@@ -200,7 +109,7 @@
   }
 
   function buildSkeletonLines(heightPx) {
-    const innerHeight = Math.max(100, (heightPx || minHeight()) - 36);
+    const innerHeight = Math.max(100, (heightPx || MIN_HEIGHT_DESKTOP) - 36);
     const count = Math.max(5, Math.min(14, Math.round(innerHeight / 23)));
     const pattern = [86, 94, 72, 90, 78, 64, 92, 82, 70, 88];
     const maxStagger = 280;
@@ -217,14 +126,24 @@
     event?.preventDefault();
     if (busy) return;
 
-    ttlDragging = false;
     const trimmed = text.trim();
     if (!trimmed) {
+      settingsOpen = false;
       nudge();
       textareaEl?.focus();
       return;
     }
 
+    if (passwordTooShort) {
+      passwordError = true;
+      settingsOpen = true;
+      errorMessage = `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
+      nudge();
+      return;
+    }
+
+    settingsOpen = false;
+    passwordError = false;
     errorMessage = '';
     await quota.refresh();
     if (quota.value.remaining <= 0) {
@@ -233,12 +152,13 @@
     }
 
     const id = ++runId;
-    lockedHeight = textareaEl ? textareaEl.offsetHeight : minHeight();
+    const secretPassword = activePassword;
+    lockedHeight = textareaEl ? textareaEl.offsetHeight : MIN_HEIGHT_DESKTOP;
     skeletonLines = buildSkeletonLines(lockedHeight);
     phase = 'encrypting';
 
     try {
-      const { payload, key } = await encryptSecretClient(trimmed);
+      const { payload, key } = await encryptSecretClient(trimmed, secretPassword);
       const animation = reducedMotion() ? Promise.resolve() : wait(ENCRYPT_ANIM_MS);
       const [result] = await Promise.all([createSecret({ text: payload, lifetime }), animation]);
       if (id !== runId) return;
@@ -250,8 +170,10 @@
           remaining: Math.max(0, quota.value.remaining - 1)
         }
       );
+      createdWithPassword = secretPassword.length > 0;
       url = `${window.location.origin}/accept?s=${result.id}${key ? `#${key}` : ''}`;
       text = '';
+      password = '';
       skeletonLines = [];
       lockedHeight = null;
       phase = 'done';
@@ -280,8 +202,36 @@
 
 {#if phase !== 'done'}
   <form class="cf" onsubmit={handleSubmit} novalidate>
-    <div class="cf-composer" class:is-shaking={shake} class:is-busy={busy} class:has-text={hasText}>
+    <div
+      class="cf-composer"
+      class:is-shaking={shake}
+      class:is-busy={busy}
+      class:has-text={hasText}
+      class:is-settings-open={settingsOpen}
+    >
       <label class="sr-only" for="cf-secret">Your secret</label>
+
+      <!-- Top-right corner settings toggle -->
+      <button
+        type="button"
+        class="cf-corner-toggle"
+        class:is-open={settingsOpen}
+        class:has-password={hasPassword}
+        disabled={busy}
+        aria-expanded={settingsOpen}
+        aria-label={settingsOpen ? 'Close link settings' : 'Open link settings'}
+        title={settingsOpen ? 'Close settings' : 'Link settings'}
+        onclick={() => { settingsOpen = !settingsOpen; }}
+      >
+        {#if settingsOpen}
+          <X size={18} strokeWidth={2} aria-hidden="true" />
+        {:else}
+          <SlidersHorizontal size={18} strokeWidth={1.85} aria-hidden="true" />
+          {#if hasPassword}
+            <span class="cf-corner-dot" aria-hidden="true"></span>
+          {/if}
+        {/if}
+      </button>
 
       <div class="cf-input-stage">
         <textarea
@@ -321,49 +271,21 @@
       <!-- Inside-textarea bottom toolbar -->
       <div class="cf-toolbar">
         <div class="cf-toolbar-left">
-          <!-- Draggable segmented pill lifetime selector (silver -> chrome progression) -->
-          <div
-            class="cf-seg-picker"
-            class:is-dragging={ttlDragging}
-            class:is-disabled={busy}
-            style={`--seg-pos: ${activeSegPos}; --seg-count: ${LIFETIMES.length}; --ttl-track-bg: ${currentTtl.trackBg}; --ttl-track-border: ${currentTtl.trackBorder}; --ttl-thumb-bg: ${currentTtl.thumbBg}; --ttl-thumb-border: ${currentTtl.thumbBorder}; --ttl-thumb-glow: ${currentTtl.thumbGlow}; --ttl-text: ${currentTtl.textColor}; --ttl-hint: ${currentTtl.hintColor};`}
+          <button
+            type="button"
+            class="cf-status-chip"
+            class:has-password={hasPassword}
+            disabled={busy}
+            aria-label="Open link settings"
+            onclick={() => { settingsOpen = !settingsOpen; }}
           >
-            <div
-              class="cf-seg-track"
-              bind:this={segTrackEl}
-              role="slider"
-              tabindex={busy ? -1 : 0}
-              aria-label="Link lifetime"
-              aria-valuemin={0}
-              aria-valuemax={LIFETIMES.length - 1}
-              aria-valuenow={ttlIndex}
-              aria-valuetext={`${currentTtl.label}, ${currentTtl.hint}`}
-              aria-disabled={busy}
-              onpointerdown={handleSegPointerDown}
-              onpointermove={handleSegPointerMove}
-              onpointerup={handleSegPointerUp}
-              onpointercancel={handleSegPointerUp}
-              onkeydown={handleSegKeydown}
-            >
-              <span class="cf-seg-thumb" aria-hidden="true"></span>
-
-              {#each LIFETIMES as opt, idx}
-                <span
-                  class="cf-seg-item"
-                  class:is-active={ttlIndex === idx}
-                  aria-hidden="true"
-                >
-                  {opt.short}
-                </span>
-              {/each}
-            </div>
-
-            <div class="cf-seg-meta" aria-live="polite">
-              {#key ttlIndex}
-                <span class="cf-seg-hint">{currentTtl.hint}</span>
-              {/key}
-            </div>
-          </div>
+            <SlidersHorizontal size={13} strokeWidth={2} class="cf-chip-icon" aria-hidden="true" />
+            <span>{currentTtl.short}</span>
+            {#if hasPassword}
+              <span class="cf-trigger-sep" aria-hidden="true"></span>
+              <Lock size={11} strokeWidth={2.3} aria-hidden="true" />
+            {/if}
+          </button>
         </div>
 
         <div class="cf-toolbar-right">
@@ -383,6 +305,17 @@
           </button>
         </div>
       </div>
+
+      <SettingsDrawer
+        open={settingsOpen}
+        lifetimes={LIFETIMES}
+        bind:ttlIndex
+        bind:password
+        minPasswordLength={MIN_PASSWORD_LENGTH}
+        {passwordError}
+        disabled={busy}
+        onclose={() => { settingsOpen = false; }}
+      />
     </div>
 
     {#if errorMessage}
@@ -392,9 +325,17 @@
 {:else}
   <div class="cf cf-result" role="region" aria-labelledby="cf-result-title">
     <div class="cf-result-card">
-      <h2 class="cf-result-title" id="cf-result-title">
-        One <span class="cf-title-chrome">link</span>, one view — gone in {currentTtl.label}.
-      </h2>
+      <div class="cf-result-head">
+        <h2 class="cf-result-title" id="cf-result-title">
+          One <span class="cf-title-chrome">link</span>, one view — gone in {currentTtl.label}.
+        </h2>
+        {#if createdWithPassword}
+          <p class="cf-result-note">
+            <Lock size={13} strokeWidth={2.1} aria-hidden="true" />
+            <span>Locked with your password — share it separately.</span>
+          </p>
+        {/if}
+      </div>
 
       <div class="cf-link-row" class:is-copied={clipboard.copied}>
         <p class="cf-link" title={url}>

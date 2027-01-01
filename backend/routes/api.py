@@ -6,7 +6,13 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
 
-from ..config import E2EE_PREFIX, MAX_ACTIVE_SECRETS, REQUIRE_E2EE, SECRET_ID_BYTES
+from ..config import (
+    E2EE_PASSWORD_PREFIX,
+    E2EE_PREFIXES,
+    MAX_ACTIVE_SECRETS,
+    REQUIRE_E2EE,
+    SECRET_ID_BYTES,
+)
 from ..ratelimit import (
     ensure_client_cookie,
     get_client_keys,
@@ -67,11 +73,12 @@ async def create_secret(req: CreateSecretRequest, request: Request, response: Re
             detail="Secret message text cannot be empty.",
         )
 
-    is_encrypted = clean_text.startswith(E2EE_PREFIX)
+    is_encrypted = clean_text.startswith(E2EE_PREFIXES)
+    password_protected = clean_text.startswith(E2EE_PASSWORD_PREFIX)
     if REQUIRE_E2EE and not is_encrypted:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="This server only accepts client-side encrypted (e2ee:v1) secrets.",
+            detail="This server only accepts client-side encrypted (e2ee:v1/v2) secrets.",
         )
 
     keys = get_client_keys(request)
@@ -100,6 +107,7 @@ async def create_secret(req: CreateSecretRequest, request: Request, response: Re
             "id": secret_id,
             "text": clean_text,
             "encrypted": is_encrypted,
+            "password_protected": password_protected,
             "lifetime": req.lifetime,
             "expires_at": expires_at,
         },
@@ -134,6 +142,7 @@ async def get_secret_metadata(secret_id: str):
     return {
         "id": secret["id"],
         "encrypted": bool(secret.get("encrypted", False)),
+        "password_protected": bool(secret.get("password_protected", False)),
         "timeout_seconds": max(0, int(secret["expires_at"] - now)),
         "lifetime": secret["lifetime"],
         "text_count": 1,

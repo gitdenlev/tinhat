@@ -1,7 +1,7 @@
 {
   "name": "Tinhat — Share secrets that delete themselves",
   "short_name": "Tinhat",
-  "description": "One-time links for passwords, API keys and private notes. Encrypted in your browser and deleted after first view or expiry.",
+  "description": "One-time links for passwords, Wi-Fi codes and private notes. Encrypted in your browser and deleted after first view or expiry.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

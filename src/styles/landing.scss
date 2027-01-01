@@ -82,14 +82,13 @@ $bp-compact: 640px;
   border: 1px solid rgba(var(--accent-rgb), 0.34);
   background: rgba(var(--accent-rgb), 0.07);
   color: #dde1e8;
-  font-size: 13px;
+  font-size: clamp(11.5px, 3vw, 13px);
   font-weight: 500;
   letter-spacing: 0.01em;
 
   @media (max-width: $bp-compact) {
-    margin-bottom: 18px;
-    font-size: 12.5px;
-    padding: 5px 14px;
+    margin-bottom: 16px;
+    padding: 5px 13px;
   }
 }
 
@@ -97,9 +96,9 @@ $bp-compact: 640px;
   margin: 0;
   max-width: 900px;
   font-family: $font-heading;
-  font-size: clamp(30px, 5.2vw, 60px);
+  font-size: clamp(32px, 5.2vw, 60px);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.08;
   letter-spacing: -0.03em;
   color: $text-primary;
   display: flex;
@@ -108,8 +107,8 @@ $bp-compact: 640px;
   gap: 8px;
 
   @media (max-width: $bp-compact) {
-    font-size: clamp(27px, 7.8vw, 35px);
-    line-height: 1.14;
+    font-size: clamp(25px, 7.4vw, 36px);
+    line-height: 1.13;
     gap: 4px;
   }
 }
@@ -130,15 +129,15 @@ $bp-compact: 640px;
   max-width: 590px;
   margin: 18px 0 0;
   font-family: $font-sans;
-  font-size: clamp(15px, 1.8vw, 17px);
+  font-size: clamp(14.5px, 1.8vw, 17px);
   line-height: 1.58;
   color: #b5b2a6;
   text-wrap: pretty;
 
   @media (max-width: $bp-compact) {
-    margin-top: 14px;
-    font-size: 15px;
-    line-height: 1.5;
+    margin-top: 12px;
+    font-size: clamp(13.5px, 3.7vw, 15.5px);
+    line-height: 1.52;
   }
 }
 
@@ -188,7 +187,8 @@ $bp-compact: 640px;
 
   @media (max-width: 480px) {
     width: 100%;
-    min-height: 50px;
+    min-height: clamp(46px, 12vw, 52px);
+    font-size: clamp(14px, 3.8vw, 15.5px);
   }
 }
 
@@ -274,22 +274,18 @@ $bp-compact: 640px;
 .lp-section-title {
   margin: 0;
   font-family: $font-heading;
-  font-size: clamp(25px, 3.6vw, 38px);
+  font-size: clamp(22px, 5.8vw, 38px);
   font-weight: 700;
-  line-height: 1.12;
+  line-height: 1.14;
   letter-spacing: -0.025em;
   color: $text-primary;
 }
 
 .lp-section-sub {
-  margin: 12px 0 0;
-  font-size: 16px;
+  margin: 10px 0 0;
+  font-size: clamp(13.5px, 3.6vw, 16px);
   line-height: 1.55;
   color: #b5b2a6;
-
-  @media (max-width: $bp-compact) {
-    font-size: 15px;
-  }
 }
 
 // ── Apple-Style Bento Grid ────────────────────────────────────────
@@ -313,8 +309,8 @@ $bp-compact: 640px;
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
+  justify-content: flex-start;
+  gap: 20px;
   min-height: 290px;
   padding: 26px 28px 28px;
   border-radius: 24px;
@@ -330,8 +326,8 @@ $bp-compact: 640px;
 
   @media (max-width: $bp-compact) {
     min-height: 0;
-    gap: 20px;
-    padding: 20px 20px 22px;
+    gap: 18px;
+    padding: clamp(18px, 5vw, 22px);
     border-radius: 20px;
   }
 }
@@ -358,22 +354,16 @@ $bp-compact: 640px;
 
 .lp-bento-visual {
   position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 1;
-  min-height: 132px;
-  padding: 18px;
-  border-radius: 16px;
-  background: rgba(8, 8, 9, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  height: 164px;
+  flex-shrink: 0;
+  padding: 0;
 
   @media (max-width: $bp-compact) {
-    min-height: 112px;
-    padding: 16px 14px;
-    border-radius: 14px;
+    height: auto;
+    min-height: 124px;
   }
 }
 
@@ -392,7 +382,7 @@ $bp-compact: 640px;
   color: $text-primary;
 
   @media (max-width: $bp-compact) {
-    font-size: 19px;
+    font-size: clamp(17.5px, 4.8vw, 20px);
   }
 }
 
@@ -402,6 +392,11 @@ $bp-compact: 640px;
   line-height: 1.56;
   color: #ada99e;
   max-width: 52ch;
+
+  @media (max-width: $bp-compact) {
+    font-size: clamp(13.5px, 3.6vw, 15px);
+    line-height: 1.52;
+  }
 
   code {
     font-family: $font-sans;
@@ -420,311 +415,79 @@ $bp-compact: 640px;
   letter-spacing: -0.005em;
 }
 
-// ── Visual 1: Encryption Pipeline ─────────────────────────────────
-.bv-crypto-flow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  width: 100%;
+// ── Visual 1: Message Bubble & Locked Smartphone (SVG) ────────────
+.bv-svg-locked {
+  display: block;
+  width: min(296px, 100%);
+  height: auto;
+  overflow: visible;
 
   @media (max-width: 560px) {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
+    width: min(268px, 94%);
   }
 }
 
-.bv-crypto-node {
-  flex: 1;
-  min-width: 0;
+// ── Visual 2: Dissolving Message Bubble (SVG) ─────────────────────
+.bv-svg-disappear {
+  display: block;
+  width: min(286px, 100%);
+  height: auto;
+  overflow: visible;
+}
+
+// ── Visual 3: Clean Privacy Checklist ─────────────────────────────
+.bv-stage-privacy {
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.bv-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  gap: 18px;
 }
 
-.bv-crypto-node--cipher {
-  background: rgba(var(--accent-rgb), 0.05);
-  border-color: rgba(var(--accent-rgb), 0.16);
-}
-
-.bv-node-label {
-  font-size: 11px;
-  font-weight: 550;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: $text-dim;
-}
-
-.bv-plain-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 19px;
-}
-
-.bv-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(243, 239, 231, 0.65);
-}
-
-.bv-cipher-text {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: #e4e8f0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.bv-crypto-bridge {
+.bv-checklist-item {
   display: flex;
   align-items: center;
-  flex-shrink: 0;
-  gap: 0;
-
-  @media (max-width: 560px) {
-    justify-content: center;
-  }
+  gap: 15px;
 }
 
-.bv-bridge-line {
-  width: 18px;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(var(--accent-rgb), 0.4), rgba(255, 255, 255, 0.08));
-
-  @media (max-width: 560px) {
-    width: 24px;
-  }
-}
-
-.bv-bridge-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(236, 239, 244, 0.16) 0%, rgba(190, 198, 212, 0.08) 100%);
-  border: 1px solid rgba(var(--accent-rgb), 0.34);
-  color: #eef1f6;
-  font-family: $font-sans;
-  font-size: 11.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-}
-
-// ── Visual 2: Burn-on-Read & TTL Strip ────────────────────────────
-.bv-burn-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-}
-
-.bv-ttl-strip {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
-}
-
-.bv-ttl-pill {
+.bv-checklist-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 38px;
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 550;
-  color: rgba(255, 255, 255, 0.38);
-
-  &.is-active {
-    background: linear-gradient(180deg, rgba(242, 245, 250, 0.22) 0%, rgba(196, 203, 216, 0.12) 100%);
-    border: 1px solid rgba(236, 240, 248, 0.38);
-    color: #f3f5f9;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-  }
-}
-
-.bv-burn-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 30px;
-  padding: 0 13px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 12px;
-  font-weight: 500;
-  color: #d7dbe3;
-  white-space: nowrap;
-}
-
-// ── Visual 3: Minimal Privacy Switches (All Off) ──────────────────
-.bv-privacy-panel {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.065);
-  overflow: hidden;
-}
-
-.bv-privacy-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 14px;
-
-  & + & {
-    border-top: 1px solid rgba(255, 255, 255, 0.055);
-  }
-}
-
-.bv-privacy-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: #c8c4bc;
-}
-
-.bv-switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  width: 34px;
-  height: 20px;
-  padding: 2px;
-  border-radius: 999px;
-  box-sizing: border-box;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  width: 28px;
+  color: #a9b1be;
   flex-shrink: 0;
 }
 
-.bv-switch-knob {
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.42);
-}
+.bv-checklist-label {
+  font-size: 17.5px;
+  font-weight: 460;
+  line-height: 1.2;
+  color: #e8ebf1;
+  letter-spacing: -0.015em;
 
-// ── Visual 4: URL Fragment Key Anatomy ────────────────────────────
-.bv-url-stage {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  width: 100%;
-}
-
-.bv-url-bar {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  width: 100%;
-  padding: 7px;
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.028);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-sizing: border-box;
-  overflow: hidden;
-
-  @media (max-width: 520px) {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
+  @media (max-width: $bp-compact) {
+    font-size: clamp(15.5px, 4.2vw, 17.5px);
   }
 }
 
-.bv-url-seg {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 9px 12px;
-  border-radius: 8px;
-  font-size: 12.5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-}
+// ── Visual 4: No App Required (Laptop + Phone SVG) ────────────────
+.bv-svg-devices {
+  display: block;
+  width: min(318px, 100%);
+  height: auto;
+  overflow: visible;
 
-.bv-url-seg--server {
-  flex: 1.35;
-  color: #9c978d;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.bv-url-hash {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  flex-shrink: 0;
-  font-family: $font-sans;
-  font-size: 14px;
-  font-weight: 700;
-  color: #f3f5f9;
-
-  @media (max-width: 520px) {
-    display: none;
+  @media (max-width: $bp-compact) {
+    width: min(290px, 96%);
   }
-}
-
-.bv-url-seg--key {
-  flex: 1;
-  color: #f5f7fb;
-  font-weight: 600;
-  background: linear-gradient(180deg, rgba(236, 239, 244, 0.14) 0%, rgba(188, 196, 210, 0.07) 100%);
-  border: 1px solid rgba(var(--accent-rgb), 0.34);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-
-.bv-url-captions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 6px;
-  font-size: 12px;
-  font-weight: 500;
-
-  @media (max-width: 520px) {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
-}
-
-.bv-url-cap {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.bv-url-cap--server {
-  color: #8f8a80;
-}
-
-.bv-url-cap--key {
-  color: $success;
 }
 
 // ── FAQ Two-Column Apple-Style Surface ────────────────────────────
@@ -839,8 +602,8 @@ $bp-compact: 640px;
   }
 
   @media (max-width: $bp-compact) {
-    font-size: 15px;
-    padding: 18px 20px;
+    font-size: clamp(14px, 3.8vw, 15.5px);
+    padding: clamp(15px, 4vw, 18px) clamp(16px, 4.4vw, 20px);
   }
 }
 
@@ -898,8 +661,8 @@ $bp-compact: 640px;
 
   @media (max-width: $bp-compact) {
     p {
-      padding: 0 20px 18px;
-      font-size: 14px;
+      padding: 0 clamp(16px, 4.4vw, 20px) clamp(15px, 4vw, 18px);
+      font-size: clamp(13px, 3.5vw, 14.5px);
     }
   }
 }

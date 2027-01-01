@@ -20,11 +20,11 @@
       <div class="modal-icon" aria-hidden="true">
         <AlertTriangle size={24} strokeWidth={2.2} />
       </div>
-      <h3 id="quota-modal-title" class="modal-title">Quota limit reached</h3>
+      <h3 id="quota-modal-title" class="modal-title">Daily limit reached</h3>
     </div>
 
     <p class="modal-desc">
-      You've reached your quota for generating secret links right now. Please come back in <strong class="quota-wait-highlight">{formatWaitTime(resetInSeconds)}</strong> to create a new link.
+      You've reached the limit for creating links right now. Please come back in <strong class="quota-wait-highlight">{formatWaitTime(resetInSeconds)}</strong> to make a new one.
     </p>
 
     <div class="modal-actions">

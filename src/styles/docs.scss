@@ -17,6 +17,7 @@ $bp-doc-mobile: 640px;
   line-height: 1.75;
   width: 100%;
   flex: 1;
+  overflow-x: clip;
   margin-top: calc(-73px - env(safe-area-inset-top, 0px));
   padding: calc(73px + env(safe-area-inset-top, 0px) + 48px) 0 calc(88px + env(safe-area-inset-bottom, 0px));
 
@@ -95,19 +96,25 @@ $bp-doc-mobile: 640px;
   .doc-sheet {
     position: relative;
     z-index: 3;
+    display: flex;
+    flex-direction: column;
+    min-height: 450px;
     border-radius: 20px 20px 0 20px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     background: #171614;
-    padding: 78px 52px 56px;
+    padding: 78px 52px 30px;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
 
     @include tablet {
-      padding: 74px 34px 46px;
+      min-height: 430px;
+      padding: 74px 34px 28px;
     }
 
     @media (max-width: $bp-doc-mobile) {
+      min-height: 400px;
       border-radius: 16px 16px 0 16px;
-      padding: 66px 20px 38px;
+      padding: 66px 20px 24px;
     }
   }
 
@@ -202,7 +209,55 @@ $bp-doc-mobile: 640px;
     }
   }
 
-  // ── Content Typography (no divider lines, clean spacing) ──────────
+  // ── Lightweight GPU-Composited Page Glide ─────────────────────────
+  @keyframes doc-glide-right {
+    from {
+      opacity: 0;
+      transform: translate3d(18px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes doc-glide-left {
+    from {
+      opacity: 0;
+      transform: translate3d(-18px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  // ── Content Typography (Grid-Locked Height — Zero Layout Jump) ────
+  .docs-body-stage {
+    display: grid;
+    align-items: start;
+    flex: 1;
+  }
+
+  .docs-body--sizer {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .docs-body--active {
+    grid-area: 1 / 1;
+
+    &.is-from-right {
+      animation: doc-glide-right 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    &.is-from-left {
+      animation: doc-glide-left 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+
   .docs-body {
     display: flex;
     flex-direction: column;
@@ -231,14 +286,14 @@ $bp-doc-mobile: 640px;
     }
 
     @media (max-width: $bp-doc-mobile) {
-      gap: 26px;
+      gap: 24px;
 
       h3 {
-        font-size: 16.5px;
+        font-size: clamp(15.5px, 4.3vw, 17.5px);
       }
 
       p {
-        font-size: 14.5px;
+        font-size: clamp(13.5px, 3.6vw, 15px);
       }
     }
   }
@@ -271,7 +326,80 @@ $bp-doc-mobile: 640px;
     word-break: break-word;
   }
 
-  // ── Folded Corner (Dog-Ear) ───────────────────────────────────────
+  // ── Page Navigation Footer ────────────────────────────────────────
+  .doc-sheet-footer {
+    margin-top: auto;
+    padding-top: 28px;
+    padding-right: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    @media (max-width: $bp-doc-mobile) {
+      padding-top: 24px;
+      padding-right: 26px;
+    }
+  }
+
+  .doc-nav-btn {
+    @include button-reset;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: $text-primary;
+    transition: background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease, transform 0.12s ease;
+
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    &:disabled {
+      opacity: 0.24;
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $accent;
+      outline-offset: 2px;
+    }
+  }
+
+  .doc-page-dots {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .doc-page-dot {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+    transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+
+    &.is-active {
+      width: 20px;
+      background: #e4e8f0;
+    }
+  }
+
+  // ── Decorative Folded Corner (Dog-Ear) ────────────────────────────
   .doc-dog-ear {
     position: absolute;
     right: -1px;
@@ -292,6 +420,14 @@ $bp-doc-mobile: 640px;
     @media (max-width: $bp-doc-mobile) {
       width: 26px;
       height: 26px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .docs-body--active,
+    .doc-page-dot {
+      animation: none;
+      transition: none;
     }
   }
 }

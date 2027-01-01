@@ -3,7 +3,6 @@
   import { router } from '../lib/router.svelte.js';
   import { useNavigation } from '../composables/useNavigation.js';
   import BentoGrid from '../components/BentoGrid.svelte';
-  import ArrowRight from '@lucide/svelte/icons/arrow-right';
 
   const { goTo, goNew } = useNavigation();
 
@@ -12,24 +11,28 @@
 
   const FAQS = [
     {
-      q: 'Can Tinhat read my secret?',
-      a: 'No. Your message is locked inside your browser before it reaches us, and the unlock key stays after the "#" symbol in your link—browsers never share that part with servers.'
+      q: 'Can you read what I send?',
+      a: 'No. Your message is encrypted right on your device before it leaves, so we never see what you wrote. Only the person with your link can open it.'
     },
     {
-      q: 'What happens if someone opens the link first?',
-      a: 'Because each link works only once, if your recipient sees a 404 page instead of the message, you know right away that the link was already opened or expired.'
+      q: 'What happens after someone opens my link?',
+      a: 'The message is shown once and deleted right away. If anyone tries to open the same link again, they will just see a “not found” page.'
     },
     {
-      q: 'How long are secrets kept if nobody opens them?',
-      a: 'You pick how long a link lasts when creating it: 5 minutes, 15 minutes, 1 hour, 6 hours, or 24 hours. Once time runs out, it is deleted automatically.'
+      q: 'What if nobody opens the link?',
+      a: 'You choose how long the link lasts—from 5 minutes up to 24 hours. Once the timer runs out, your secret is deleted automatically.'
     },
     {
-      q: 'Do chat link previews open the secret?',
-      a: 'No. Opening a link loads a protective seal first—the secret is only unlocked and deleted when a real person peels it open in their browser.'
+      q: 'Can I add a password to a secret?',
+      a: 'Yes. Open Settings before creating your link to set an optional password (at least 8 characters). Send the password separately so only the right person can open it.'
     },
     {
-      q: 'Can I check how the privacy works?',
-      a: 'Yes. Tinhat is open source on GitHub, so anyone can inspect how messages are locked in the browser and deleted after opening.'
+      q: 'Will messengers accidentally open my link?',
+      a: 'No. Automatic chat previews never reveal your secret—a real person has to open the page and tap the button to read it.'
+    },
+    {
+      q: 'Do I need an account or an app?',
+      a: 'No. Tinhat works right in any browser on your phone or computer with no sign-ups, emails, or downloads.'
     }
   ];
 
@@ -70,7 +73,7 @@
 
       <p class="lp-hero-sub">
         Send passwords, Wi-Fi codes, and private notes that disappear after the first read.
-        Locked right on your device—we never see your message or unlock key.
+        Encrypted right on your device—we never see what you write.
       </p>
 
       <div class="lp-hero-ctas">
@@ -95,7 +98,7 @@
         <span class="lp-eyebrow">How it works</span>
         <h2 class="lp-section-title" id="features-title">Privacy that doesn’t rely on trust</h2>
         <p class="lp-section-sub">
-          So your messages never linger in chat history or stay readable on our servers.
+          So your private notes never sit in chat history—and never stay readable with us.
         </p>
       </div>
 
@@ -108,14 +111,10 @@
     <div class="lp-container lp-faq-layout">
       <div class="lp-faq-aside">
         <span class="lp-eyebrow">FAQ</span>
-        <h2 class="lp-section-title" id="faq-title">Common security questions</h2>
+        <h2 class="lp-section-title" id="faq-title">Common questions</h2>
         <p class="lp-section-sub">
-          Straight answers on how secrets are locked, opened, and permanently erased.
+          Simple answers on how links work, how long they last, and how your privacy is protected.
         </p>
-        <a href="/privacy" class="lp-faq-more" onclick={(e) => goTo(e, '/privacy')}>
-          <span>Read Privacy Policy</span>
-          <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
-        </a>
       </div>
 
       <div class="lp-faq-card">

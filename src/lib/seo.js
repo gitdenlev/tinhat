@@ -3,10 +3,10 @@
 // and link previews, so keep both route tables aligned.
 
 export const SITE_NAME = 'Tinhat';
-const OG_IMAGE_PATH = '/og-image.png';
+const OG_IMAGE_PATH = '/og-image.png?v=2';
 
 const DEFAULT_DESCRIPTION =
-  'Send passwords, API keys and private notes through a one-time link. Encrypted in your browser and deleted after the first view or when the timer runs out.';
+  'Send passwords, Wi-Fi codes and private notes through a one-time link. Encrypted in your browser and deleted after the first view or when the timer runs out.';
 
 const ROUTES = {
   '/': {
@@ -25,7 +25,7 @@ const ROUTES = {
   '/privacy': {
     title: 'Privacy Policy — Tinhat',
     description:
-      'Tinhat needs no email, password or registration. Secrets live in memory only and are purged after one view or when they expire.',
+      'Tinhat needs no email, password or registration. Secrets are encrypted in your browser and deleted after one view or when they expire.',
     canonical: '/privacy',
     index: true
   },

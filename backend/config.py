@@ -30,6 +30,8 @@ load_env_file()
 
 # ── Secrets & Cryptography ─────────────────────────────────────────────────
 E2EE_PREFIX = "e2ee:v1:"
+E2EE_PASSWORD_PREFIX = "e2ee:v2:"
+E2EE_PREFIXES = (E2EE_PREFIX, E2EE_PASSWORD_PREFIX)
 MAX_SECRET_LENGTH = 10000
 MAX_ENCRYPTED_PAYLOAD_LENGTH = 60000
 SECRET_ID_BYTES = 16  # 128 bits of entropy (OWASP recommendation)
